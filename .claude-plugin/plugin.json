@@ -1,0 +1,24 @@
+{
+  "name": "xurxodev-skills",
+  "version": "0.1.0",
+  "description": "XurxoDev's agent skills for developing with AI without losing control.",
+  "author": {
+    "name": "XurxoDev",
+    "url": "https://xurxodev.com"
+  },
+  "homepage": "https://xurxodev.com/?ref=github-skills",
+  "repository": "https://github.com/xurxodev/skills",
+  "license": "MIT",
+  "keywords": [
+    "smoke-test",
+    "e2e",
+    "verify",
+    "pull-request",
+    "playwright",
+    "android",
+    "emulator"
+  ],
+  "skills": [
+    "./skills/create-smoke-test"
+  ]
+}

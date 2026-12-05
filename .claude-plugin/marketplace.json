@@ -1,0 +1,25 @@
+{
+  "name": "xurxodev",
+  "owner": {
+    "name": "XurxoDev",
+    "url": "https://xurxodev.com"
+  },
+  "description": "XurxoDev's agent skills for developing with AI without losing control.",
+  "plugins": [
+    {
+      "name": "xurxodev-skills",
+      "source": "./",
+      "description": "Agent skills from real projects: design a smoke test tailored to your web or Android app and verify every pull request.",
+      "category": "engineering",
+      "keywords": [
+        "smoke-test",
+        "e2e",
+        "verify",
+        "pull-request",
+        "playwright",
+        "android",
+        "emulator"
+      ]
+    }
+  ]
+}

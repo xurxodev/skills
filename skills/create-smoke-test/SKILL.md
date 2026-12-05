@@ -1,0 +1,113 @@
+---
+name: create-smoke-test
+description: Create a smoke-test skill tailored to your web or Android app, then prove it works by running it against the real app until it passes on its own. The result is a command you run on every pull request, refactor or dependency upgrade to check the running app still does what matters. Use when the user wants to create, build or design a smoke test, an end-to-end check or a verification skill for an app, a PR, a refactor or an upgrade, including on an emulator. Triggers on "create a smoke test", "smoke test this PR", "verify this upgrade on the emulator", "make a skill that checks the app on every PR", and `/create-smoke-test`.
+---
+
+# Create Smoke Test
+
+This skill writes another skill: a smoke test for one app, such as `/smoke-test-<app>`. It is done when that skill passes against the real app in a session that knows nothing about how it was written.
+
+Unit tests, the type checker and the build can all pass while the running app is broken. A smoke test drives the app through its real interface and checks the few things it must never get wrong. It is most useful after a refactor, a dependency or tooling upgrade, or a pull request that touches a flow users depend on.
+
+## Platform references
+
+How to drive the app and what counts as proof depends on the platform:
+
+| Platform | Signs in the repo | Read |
+|---|---|---|
+| Web | `package.json` with a dev server or frontend framework, `index.html` | [references/web.md](references/web.md) |
+| Android | `build.gradle(.kts)` with `com.android.application`, `AndroidManifest.xml` | [references/android.md](references/android.md) |
+
+Other platforms are not proven yet. If the repo is one, say so, and continue only if the user accepts that the platform part will be improvised.
+
+## Principles
+
+These shape every decision below and every skill this one writes.
+
+1. **Choose flows by risk, not by screen.** Test what the change touches, and the few things the app must never get wrong: the flows that, if broken, make it useless or lose someone's data or money. Not every screen once.
+2. **Real interface, real environment, never production.** Drive the app as a user would, against a local or dev instance on an allow-list.
+3. **Proof beyond the screen.** A screenshot shows the surface. A step that claims a request was sent or a value was stored checks the request, the log or the backend.
+4. **Doubles only at the boundary.** Third-party apps and services the test can't use for real get a fake that logs what it receives and returns. Nothing inside the app is faked.
+5. **Leave it as you found it.** Save the state before the first action, change one thing at a time, restore it, and check the restore.
+6. **A failure is not yet a regression.** Before reporting a failure as caused by the change, check whether it also fails without the change.
+7. **The first draft is wrong.** Only running it shows how. A skill is ready when it passes without the help of the session that wrote it.
+8. **Report, don't fix.** The smoke test finds problems in the app. It never edits the app's code.
+
+## Phase 0. Check it can run
+
+Before reading code, confirm in a minute that a run is possible:
+- the platform is detected and the tools its reference requires are available;
+- the target environment answers (dev server URL, emulator, backend);
+- you know what to compare against: the base branch for a pull request or refactor, the previous lockfile for an upgrade.
+
+If something is missing, ask now. Reading the whole repo and then finding there is no environment wastes the user's time.
+
+## Phase 1. Understand
+
+Gather what you need to propose a design. Use subagents in parallel if your agent has them.
+
+- **The change.** The pull request or diff (`gh pr view`, `gh pr diff`), linked tickets, acceptance criteria. Which flows does it touch?
+- **What already says what must work.** QA or release checklists, upgrade validation lists, specs (for example `openspec/specs/`), acceptance tests. If one exists, the produced skill reads it at run time and does not copy it.
+- **The app.** Stack, main screens and flows, the backend it talks to, accounts and test data.
+- **External systems.** Third-party apps and services it calls. The platform reference says how to detect them.
+- **Existing skills.** Smoke tests for this app or similar ones in the user's skills directories and plugins. Reuse what works.
+
+## Phase 2. Propose the design and agree it
+
+Don't interview the user from a blank page. Propose a design with a default for every decision, built from phase 1, and ask only about what you could not infer. Use a structured question tool if your agent has one.
+
+The proposal covers:
+1. **Flows, in two tiers.**
+   - *Quick*: the change-specific flows plus the critical ones. Target a few minutes.
+   - *Full*: adds the rest of the important flows.
+   For each flow: what to do, what to assert, and where the proof comes from.
+2. **Environment and data.** Which instance, which test data, which accounts are off-limits, what counts as production.
+3. **External systems.** For each one: an existing fake (where is it?), the real one in a sandbox, a new fake (separate work, needs approval), or skip and report as not tested.
+4. **Execution.** The options from the platform reference, with a recommendation.
+5. **Trace.** Where run artifacts go (outside the repo by default), and whether the tool must leave no trace in the repo at all.
+
+Get explicit approval before writing. If the user changes a default, take it without arguing.
+
+## Phase 3. Write the skill
+
+Follow [references/output-template.md](references/output-template.md). Three choices make the difference between a skill that lasts and one that rots:
+
+- **Scripts for what is deterministic.** Preflight checks, baseline capture, restore and diff, log filtering, cleanup: put them in small scripts in the produced skill's folder. Prose is for judgment. Scripts are faster, cheaper and do the same thing every run.
+- **Flows in their own file.** Keep `SKILL.md` short and the flow table in `references/flows.md`, so the skill can grow without filling the context.
+- **A log of its own fixes.** A dated list of what was corrected and why, at the end of `SKILL.md`. It explains odd steps to the next person and shows when the skill last matched the app.
+
+If the platform reference ships a helper script, copy it into the produced skill's folder.
+
+## Phase 4. Run and correct
+
+Run the produced skill against the real environment, quick tier first. Classify every failure before acting on it:
+
+| Kind | How you know | What to do |
+|---|---|---|
+| **Skill bug** | Wrong selector, label, wait, order or assumption | Fix the skill, log the fix, rerun from that step |
+| **Flaky** | Passes on an immediate retry | Retry once. If it passes, fix the wait or the condition, and log it |
+| **Pre-existing** | Also fails on the base branch or previous version | Report it as not caused by the change |
+| **Regression** | Fails with the change and passes without it | Report it with steps to reproduce. Don't fix the app |
+| **Environment** | Server down, emulator hung, data missing | Fix the environment or ask, and note it |
+
+Comparing with the base is what makes the verdict trustworthy. Do it for every failure that isn't clearly a skill bug.
+
+Save evidence for every step, but don't read every screenshot back into the context. Read them when a step fails or when the assertion is visual. Logs and requests are cheaper proof.
+
+Then run the full tier. Expect two to four rounds of corrections.
+
+## Phase 5. Prove it stands alone
+
+The session that wrote the skill knows things the skill doesn't say. Before calling it done:
+- run it in a fresh context (a new session, or a subagent that gets only the skill and the target), from the start, as a user would invoke it;
+- it is done after **two clean runs in a row**: every step passes or is correctly classified, and no fix to the skill was needed.
+
+Check also that it is installable and discoverable: the frontmatter parses, the name works as a command, and the description triggers on the phrases the user would say.
+
+## Phase 6. Hand over
+
+Give the user:
+- the `report.md` of the last run: verdict, a table per flow (result, notes, links to evidence), change-specific findings, pre-existing findings, regressions, what was not tested and why, configuration changed and restored, and fixes made to the skill;
+- the command and its options (`--quick`, `--steps`, and others);
+- when to run it, and when to update it: after a UI change, a fail of kind "skill bug" is the skill going stale, not the app breaking;
+- optionally, the flows that are now stable and deterministic enough to become committed tests in CI. An agent-driven smoke test is for what is hard to automate. What becomes easy to automate should graduate.
