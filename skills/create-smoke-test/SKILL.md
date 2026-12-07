@@ -59,8 +59,9 @@ Don't interview the user from a blank page. Propose a design with a default for 
 The proposal covers:
 1. **Flows, in two tiers.**
    - *Quick*: the change-specific flows plus the critical ones. Target a few minutes.
-   - *Full*: adds the rest of the important flows.
+   - *Full*: adds the rest of the important flows, and opens every main section of the app once, so that damage outside the change shows up.
    For each flow: what to do, what to assert, and where the proof comes from.
+   Add a **coverage map**: every behaviour the change touches, with the flow that proves it. A behaviour with no flow is a gap the user has to accept by name, not a line to discover later under "not tested".
 2. **Environment and data.** Which instance, which test data, which accounts are off-limits, what counts as production.
 3. **External systems.** For each one: an existing fake (where is it?), the real one in a sandbox, a new fake (separate work, needs approval), or skip and report as not tested.
 4. **Execution.** The options from the platform reference, with a recommendation.
@@ -70,10 +71,12 @@ Get explicit approval before writing. If the user changes a default, take it wit
 
 ## Phase 3. Write the skill
 
-Follow [references/output-template.md](references/output-template.md). Three choices make the difference between a skill that lasts and one that rots:
+Follow [references/output-template.md](references/output-template.md). These choices make the difference between a skill that lasts and one that rots:
 
 - **Scripts for what is deterministic.** Preflight checks, baseline capture, restore and diff, log filtering, cleanup: put them in small scripts in the produced skill's folder. Prose is for judgment. Scripts are faster, cheaper and do the same thing every run.
 - **Flows in their own file.** Keep `SKILL.md` short and the flow table in `references/flows.md`, so the skill can grow without filling the context.
+- **Evidence written by the tooling.** The step that drives the app also saves its requests, logs and backend reads to the run folder. Evidence that an agent retypes, copies from another step or rebuilds afterwards proves nothing.
+- **Data that can fail.** For each assertion, ask what the run would show if the behaviour were broken. If a broken lookup, filter or sort would still return the expected record (it is the only one, the newest or the first), create the other records that make the difference visible.
 - **A log of its own fixes.** A dated list of what was corrected and why, at the end of `SKILL.md`. It explains odd steps to the next person and shows when the skill last matched the app.
 
 If the platform reference ships a helper script, copy it into the produced skill's folder.
@@ -94,13 +97,13 @@ Comparing with the base is what makes the verdict trustworthy. Do it for every f
 
 Save evidence for every step, but don't read every screenshot back into the context. Read them when a step fails or when the assertion is visual. Logs and requests are cheaper proof.
 
-Then run the full tier. Expect two to four rounds of corrections.
+Then run the full tier. Every flow in it has to be built and run: a row that says "not automated" is a gap to agree with the user, not a flow. Expect two to four rounds of corrections.
 
 ## Phase 5. Prove it stands alone
 
 The session that wrote the skill knows things the skill doesn't say. Before calling it done:
 - run it in a fresh context (a new session, or a subagent that gets only the skill and the target), from the start, as a user would invoke it;
-- it is done after **two clean runs in a row**: every step passes or is correctly classified, and no fix to the skill was needed.
+- it is done after **two clean runs in a row** of each tier: every step passes or is correctly classified, its evidence was saved by the skill's own tooling, cleanup left nothing behind, and no fix to the skill was needed.
 
 Check also that it is installable and discoverable: the frontmatter parses, the name works as a command, and the description triggers on the phrases the user would say.
 

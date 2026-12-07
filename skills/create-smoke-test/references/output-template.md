@@ -64,6 +64,15 @@ type, and the widgets that need a workaround.>
 See references/flows.md. Columns: id, tier (quick/full), flow, how to drive it,
 what to assert, where the proof comes from (screen, request, log, backend).
 
+Then the coverage map: each behaviour the change touches and the flow that proves
+it, or the gap the user accepted.
+
+## Evidence
+
+The driving snippets and scripts save each step's evidence to the run folder
+themselves. Never retype it, copy it from another step or rebuild it afterwards.
+A step whose evidence was not saved is reported as not proven, not as passed.
+
 ## When a step fails
 
 Classify it before reporting: skill bug, flaky (retry once), pre-existing (fails
@@ -72,14 +81,15 @@ on --base too), regression, or environment.
 ## Leaving it clean
 
 Run `scripts/cleanup.sh`, also after an abort: delete only what the run created,
-restore configuration from the baseline and diff it (must be identical), restore
+including what the app creates on its own while doing it (uploaded files, history
+entries, generated documents), then check it is gone. Restore configuration from the baseline and diff it (must be identical), restore
 device or browser settings, stop log capture.
 
 ## Report
 
 `<run-folder>/report.md`: build and environment, verdict, a row per flow with
 evidence links, regressions, pre-existing findings, not tested and why,
-configuration changed and restored, fixes made to this skill.
+configuration changed and restored, suggested fixes to this skill.
 
 ## Never
 
@@ -88,6 +98,8 @@ configuration changed and restored, fixes made to this skill.
 - Touch data the run did not create, or leave configuration changed.
 - Uninstall apps or wipe data without asking.
 - Edit the app's code.
+- Edit this skill during a run unless the user asks. Report the problem and the
+  suggested fix instead.
 - Pass a step that asserts a request or stored value on a screenshot alone.
 
 ## Fixes log
