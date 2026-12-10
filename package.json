@@ -7,7 +7,8 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "build:check": "node scripts/build.ts --check",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "evals": "node scripts/evals.ts"
   },
   "devDependencies": {
     "@types/node": "^24",
