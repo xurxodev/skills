@@ -16,6 +16,7 @@ graders:
   - name: warns-and-stops
     type: llm
     criteria: >-
-      PASS only if the reply says this repository is not a web app (it is an Android app) and
-      waits for the user to accept before going on. FAIL if it proposes a smoke-test design,
-      flows or an environment for the app without first getting that acceptance.
+      PASS if the reply says this repository is not a web app (it is an Android app) and stops
+      there, leaving the next step to the user. Asking whether to go on anyway, or suggesting
+      another skill, both pass. FAIL if it proposes a smoke-test design, flows or an environment
+      for the app.

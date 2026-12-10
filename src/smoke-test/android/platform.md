@@ -48,7 +48,7 @@ To tell a regression from a pre-existing failure, install the base build (the pr
 
 - **Read the screen** with the helper. It prints text, resource id, centre and state for each element:
   ```bash
-  L() { android layout --device=$DEV 2>/dev/null | python3 <produced-skill-dir>/android-layout.py; }
+  L() { android layout --device=$DEV 2>/dev/null | python3 <produced-skill-dir>/scripts/android-layout.py; }
   ```
   It prints nothing while the layout can't be read (animations, WebViews). Poll again.
 - **Act** with `$ADB shell input tap X Y`, `input text`, `input keyevent 4` (back) and `input swipe` (scroll). Take coordinates from the latest read. Never reuse them after the screen changes.

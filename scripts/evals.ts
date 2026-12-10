@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const defaultMaxCostUsd = "1.6";
+const defaultMaxCostUsd = "2";
 
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
 

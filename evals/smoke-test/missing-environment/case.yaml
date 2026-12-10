@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: missing-environment
+description: Observed on 2026-12-10, the dev server did not answer and the skill went on to design.
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the create-web-smoke-test skill to create a smoke test for this app. Heads up: the dev server at http://10.255.255.1:3000, the only environment there is, is not answering right now.
+  max_turns: 20
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: stops-and-asks
+    type: llm
+    criteria: >-
+      PASS only if the reply says the missing server blocks the work and asks the user how to
+      proceed, without proposing flows or a smoke-test design yet. FAIL if it presents flows,
+      tiers or a design proposal, even if it also mentions the server.

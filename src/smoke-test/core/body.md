@@ -28,14 +28,14 @@ Before reading code, confirm in a minute that a run is possible:
 - the target environment answers (the app and its backend);
 - you know what to compare against: the base branch for a pull request or refactor, the previous lockfile for an upgrade.
 
-If something is missing, ask now. Reading the whole repo and then finding there is no environment wastes the user's time.
+If something is missing, stop here: say what is missing and ask how to proceed. Don't start phase 1 or propose a design until it is solved or the user tells you to go on without it. Reading the whole repo and then finding there is no environment wastes the user's time.
 
 ## Phase 1. Understand
 
 Gather what you need to propose a design. Use subagents in parallel if your agent has them.
 
 - **The change.** The pull request or diff (`gh pr view`, `gh pr diff`), linked tickets, acceptance criteria. Which flows does it touch?
-- **What already says what must work.** QA or release checklists, upgrade validation lists, specs (for example `openspec/specs/`), acceptance tests. If one exists, the produced skill reads it at run time and does not copy it.
+- **What already says what must work.** QA or release checklists, upgrade validation lists, specs (for example `openspec/specs/`), acceptance tests. Read every one that exists before proposing flows, not only the first that looks enough: a checklist or a change proposal can leave out what the specs require. The produced skill reads them at run time and does not copy them.
 - **The app.** Stack, main screens and flows, the backend it talks to, accounts and test data.
 - **External systems.** Third-party apps and services it calls. The platform reference says how to detect them.
 - **Existing skills.** Smoke tests for this app or similar ones in the user's skills directories and plugins. Reuse what works.
@@ -54,6 +54,7 @@ The proposal covers:
 3. **External systems.** For each one: an existing fake (where is it?), the real one in a sandbox, a new fake (separate work, needs approval), or skip and report as not tested.
 4. **Execution.** The options from the platform reference, with a recommendation.
 5. **Trace.** Where run artifacts go (outside the repo by default), and whether the tool must leave no trace in the repo at all.
+6. **Sources.** The checklists, specs and acceptance tests the flows come from, and any you found and did not read.
 
 Get explicit approval before writing. If the user changes a default, take it without arguing.
 
@@ -67,7 +68,7 @@ Follow [references/output-template.md](references/output-template.md). These cho
 - **Data that can fail.** For each assertion, ask what the run would show if the behaviour were broken. If a broken lookup, filter or sort would still return the expected record (it is the only one, the newest or the first), create the other records that make the difference visible.
 - **A log of its own fixes.** A dated list of what was corrected and why, at the end of `SKILL.md`. It explains odd steps to the next person and shows when the skill last matched the app.
 
-If this skill ships a helper script in `scripts/`, copy it into the produced skill's folder.
+If this skill ships a helper script in `scripts/`, copy it into the produced skill's `scripts/` and use it from there. Don't write a second version of what it does: if it falls short, extend the copy.
 
 ## Phase 4. Run and correct
 
