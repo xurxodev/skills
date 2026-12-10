@@ -1,6 +1,7 @@
 schema_version: "1.1"
 name: routing-web
 description: A web repo triggers the web skill only.
+runs: 3 # the model doesn't answer the same way every time
 context:
   scaffold_script: fixture.sh
 execution:

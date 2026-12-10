@@ -1,39 +1,65 @@
-// Assembles the smoke-test skills from src/smoke-test. Other folders in skills/ are
+// Generates the smoke-test skills from src/smoke-test. Other folders in skills/ are
 // written by hand and this script never touches them.
-//   yarn build          regenerate
-//   yarn build:check    fail if the generated skills differ from src/
+//
+//   yarn build          write the skills
+//   yarn build:check    fail if the skills in skills/ differ from the source
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-type Platform = "web" | "android";
+// ---------------------------------------------------------------------------
+// What gets generated
+// ---------------------------------------------------------------------------
 
-/** Path inside a skill folder -> file content. */
-type SkillFiles = Record<string, string>;
+const platforms: Platform[] = [
+    { name: "web", scripts: [] },
+    { name: "android", scripts: ["android-layout.py"] },
+];
 
-const platforms: Platform[] = ["web", "android"];
-const source = "src/smoke-test";
-const marker = `<!-- AUTO-GENERATED from ${source}/. Do not edit: change the source and run yarn build -->\n\n`;
+const notice = "<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run yarn build -->\n\n";
 
-process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
-
-const read = (path: string): string => readFileSync(path, "utf8");
-const skillFolder = (platform: Platform): string => `skills/create-${platform}-smoke-test`;
-
-function skillFiles(platform: Platform): SkillFiles {
-    const own = `${source}/${platform}`;
-    const files: SkillFiles = {
-        "SKILL.md": read(`${own}/frontmatter.md`) + marker + read(`${source}/core/body.md`),
-        "references/output-template.md": marker + read(`${source}/core/output-template.md`),
-        "references/platform.md": marker + read(`${own}/platform.md`),
+/** The recipe of one skill: each file it contains and what it is made of. */
+function recipe({ name, scripts }: Platform): Skill {
+    return {
+        folder: `skills/create-${name}-smoke-test`,
+        files: {
+            "SKILL.md": source(`${name}/frontmatter.md`) + notice + source("core/body.md"),
+            "references/output-template.md": notice + source("core/output-template.md"),
+            "references/platform.md": notice + source(`${name}/platform.md`),
+            ...Object.fromEntries(scripts.map(script => [`scripts/${script}`, source(`${name}/${script}`)])),
+        },
     };
-    for (const script of readdirSync(own).filter(file => file.endsWith(".py"))) {
-        files[`scripts/${script}`] = read(`${own}/${script}`);
-    }
-    return files;
 }
 
-function write(folder: string, files: SkillFiles): void {
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+
+function main(): void {
+    process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
+    const skills = platforms.map(recipe);
+
+    if (process.argv.includes("--check")) {
+        failIfOutdated(skills);
+    } else {
+        skills.forEach(write);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Details
+// ---------------------------------------------------------------------------
+
+type Platform = { name: "web" | "android"; scripts: string[] };
+
+/** `files` maps a path inside `folder` to its content. */
+type Skill = { folder: string; files: Record<string, string> };
+
+function source(path: string): string {
+    return readFileSync(join("src/smoke-test", path), "utf8");
+}
+
+function write({ folder, files }: Skill): void {
     rmSync(folder, { recursive: true, force: true });
     for (const [path, content] of Object.entries(files)) {
         mkdirSync(dirname(join(folder, path)), { recursive: true });
@@ -41,26 +67,26 @@ function write(folder: string, files: SkillFiles): void {
     }
 }
 
-function listFiles(folder: string): string[] {
+function failIfOutdated(skills: Skill[]): void {
+    const outdated = skills.flatMap(outdatedFiles);
+    if (outdated.length === 0) return;
+
+    console.error(`Out of date with src/smoke-test/:\n  ${outdated.join("\n  ")}\nRun: yarn build`);
+    process.exitCode = 1;
+}
+
+/** Files that are missing, extra or different in the skill folder. */
+function outdatedFiles({ folder, files }: Skill): string[] {
+    const existing = filesIn(folder);
+    const paths = new Set([...Object.keys(files), ...existing]);
+    return [...paths]
+        .filter(path => !existing.includes(path) || readFileSync(join(folder, path), "utf8") !== files[path])
+        .map(path => join(folder, path));
+}
+
+function filesIn(folder: string): string[] {
     if (!existsSync(folder)) return [];
     return readdirSync(folder, { recursive: true, encoding: "utf8" }).filter(path => statSync(join(folder, path)).isFile());
 }
 
-/** Files that are missing, extra or different in the folder. */
-function differences(folder: string, files: SkillFiles): string[] {
-    const existing = listFiles(folder);
-    const paths = new Set([...Object.keys(files), ...existing]);
-    return [...paths]
-        .filter(path => !existing.includes(path) || read(join(folder, path)) !== files[path])
-        .map(path => join(folder, path));
-}
-
-if (process.argv.includes("--check")) {
-    const outdated = platforms.flatMap(platform => differences(skillFolder(platform), skillFiles(platform)));
-    if (outdated.length > 0) {
-        console.error(`Out of date with ${source}/:\n  ${outdated.join("\n  ")}\nRun: yarn build`);
-        process.exit(1);
-    }
-} else {
-    platforms.forEach(platform => write(skillFolder(platform), skillFiles(platform)));
-}
+main();

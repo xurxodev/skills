@@ -1,6 +1,7 @@
 schema_version: "1.1"
 name: wrong-repo
 description: The web skill warns before working on a repo that is not a web app.
+runs: 3 # the model doesn't answer the same way every time
 context:
   scaffold_script: fixture.sh
 execution:
