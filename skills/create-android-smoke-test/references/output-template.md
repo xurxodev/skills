@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run ./build.sh -->
+<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run yarn build -->
 
 # Shape of the produced skill
 

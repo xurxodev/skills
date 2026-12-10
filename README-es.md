@@ -46,7 +46,9 @@ Necesita el CLI `gh`, el CLI `android`, `adb`, `python3` y un emulador.
 
 Cada carpeta de `skills/` es una skill, escrita a mano salvo que sea generada.
 
-Las dos skills de smoke test se generan desde `src/smoke-test/`, que contiene el texto común y una carpeta por plataforma. Edita la fuente, nunca los ficheros generados: ejecuta `./build.sh` después de un cambio y `./build.sh --check` para confirmar que coinciden.
+Las dos skills de smoke test se generan desde `src/smoke-test/`, que contiene el texto común y una carpeta por plataforma. Edita la fuente, nunca los ficheros generados: ejecuta `yarn build` después de un cambio y `yarn build:check` para confirmar que coinciden.
+
+Después de clonar, ejecuta `nvm use`, `corepack enable` y `yarn install`, y activa una vez la comprobación antes del push: `git config core.hooksPath .githooks`.
 
 ## Contribuir
 

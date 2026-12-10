@@ -46,7 +46,9 @@ Needs the `gh` CLI, the `android` CLI, `adb`, `python3` and an emulator.
 
 Each folder in `skills/` is one skill, written by hand unless it is generated.
 
-The two smoke-test skills are generated from `src/smoke-test/`, which holds the shared text and one folder per platform. Edit the source, never the generated files: run `./build.sh` after a change, and `./build.sh --check` to confirm they match.
+The two smoke-test skills are generated from `src/smoke-test/`, which holds the shared text and one folder per platform. Edit the source, never the generated files: run `yarn build` after a change, and `yarn build:check` to confirm they match.
+
+After cloning, run `nvm use`, `corepack enable` and `yarn install`, and enable the pre-push check once: `git config core.hooksPath .githooks`.
 
 ## Contributing
 

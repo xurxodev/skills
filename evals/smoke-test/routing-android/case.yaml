@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: routing-android
+description: An Android repo triggers the Android skill only.
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: Create a smoke test for this app.
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: triggers-android
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-android-smoke-test"'
+  - name: does-not-trigger-web
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
+    min: 0
+    max: 0
