@@ -12,39 +12,41 @@ If you want to hear about new skills and how I use them on client projects, join
 
 ## Skills
 
-### `create-smoke-test`
-
-A meta-skill. It doesn't test your app: it builds the skill that does.
-
-It works with web apps (browser) and Android apps (emulator). It reads the change and the app, proposes which flows matter most, and agrees the design with you. Then it writes the skill and runs it against your real environment. When something fails, it checks whether the failure also happens without your change. It's done when the skill passes twice in a row in a session that didn't write it.
+Both are meta-skills. They don't test your app: they build the skill that does. Each one reads the change and the app, proposes which flows matter most, and agrees the design with you. Then it writes the skill and runs it against your real environment. When something fails, it checks whether the failure also happens without your change. It's done when the skill passes twice in a row in a session that didn't write it.
 
 What you get is a slash command such as `/smoke-test-<app>` that you can run on every future pull request.
 
-```text
-Design a smoke test for this PR.
-```
-
-## Install
-
-Claude Code (updates itself):
+Install the one for your platform. In Claude Code the plugin updates itself. With [skills.sh](https://skills.sh), for other agents, you get an editable copy that you update by hand and need Node 22.20 or later.
 
 ```bash
 claude plugin marketplace add xurxodev/skills
-claude plugin install xurxodev-skills@xurxodev
 ```
 
-Other agents, through [skills.sh](https://skills.sh) (editable copy, manual updates):
+### Web apps: `create-web-smoke-test`
 
 ```bash
-npx skills@latest add xurxodev/skills
+claude plugin install web-smoke-test@xurxodev
+# other agents
+npx skills@latest add xurxodev/skills --skill create-web-smoke-test
 ```
 
-## Requirements
+Needs the `gh` CLI and a browser MCP (Playwright MCP or Chrome DevTools MCP).
 
-`create-smoke-test` needs the `gh` CLI for pull request context, plus:
+### Android apps: `create-android-smoke-test`
 
-- Web: a browser MCP (Playwright MCP or Chrome DevTools MCP).
-- Android: the `android` CLI, `adb` and an emulator.
+```bash
+claude plugin install android-smoke-test@xurxodev
+# other agents
+npx skills@latest add xurxodev/skills --skill create-android-smoke-test
+```
+
+Needs the `gh` CLI, the `android` CLI, `adb`, `python3` and an emulator.
+
+## Repository layout
+
+Each folder in `skills/` is one skill, written by hand unless it is generated.
+
+The two smoke-test skills are generated from `src/smoke-test/`, which holds the shared text and one folder per platform. Edit the source, never the generated files: run `./build.sh` after a change, and `./build.sh --check` to confirm they match.
 
 ## Contributing
 

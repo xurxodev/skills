@@ -1,3 +1,5 @@
+<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run ./build.sh -->
+
 # Shape of the produced skill
 
 A starting point, not a form to fill in. Drop what the app doesn't need, add what it does.
@@ -25,7 +27,7 @@ description: <What it checks, on which environment, and when to run it (after a 
 # Smoke test: <app>
 
 <Two or three sentences: what it proves, where it runs, and what it does not
-replace (a pass on a real device, a run with the real third party).>
+replace (a manual pass on the real target, a run with the real third party).>
 
 ## Run it
 
@@ -52,7 +54,7 @@ Run `scripts/preflight.sh` (or the equivalent). It must:
 |---|---|---|
 | App checkout | … | |
 | Backend | … | credentials file path, never the values |
-| Fakes | … | how to build and install, log tag |
+| Fakes | … | how to run it, where it logs what it received |
 
 ## Driving the app
 
@@ -83,7 +85,7 @@ on --base too), regression, or environment.
 Run `scripts/cleanup.sh`, also after an abort: delete only what the run created,
 including what the app creates on its own while doing it (uploaded files, history
 entries, generated documents), then check it is gone. Restore configuration from the baseline and diff it (must be identical), restore
-device or browser settings, stop log capture.
+any setting the run changed, stop log capture.
 
 ## Report
 
@@ -96,7 +98,7 @@ configuration changed and restored, suggested fixes to this skill.
 - Run outside the allow-list or against production.
 - Print or save credentials.
 - Touch data the run did not create, or leave configuration changed.
-- Uninstall apps or wipe data without asking.
+- Remove software or wipe data without asking.
 - Edit the app's code.
 - Edit this skill during a run unless the user asks. Report the problem and the
   suggested fix instead.

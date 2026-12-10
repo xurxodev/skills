@@ -1,7 +1,9 @@
 ---
-name: create-smoke-test
-description: Create a smoke-test skill tailored to your web or Android app, then prove it works by running it against the real app until it passes on its own. The result is a command you run on every pull request, refactor or dependency upgrade to check the running app still does what matters. Use when the user wants to create, build or design a smoke test, an end-to-end check or a verification skill for an app, a PR, a refactor or an upgrade, including on an emulator. Triggers on "create a smoke test", "smoke test this PR", "verify this upgrade on the emulator", "make a skill that checks the app on every PR", and `/create-smoke-test`.
+name: create-android-smoke-test
+description: Create a smoke-test skill tailored to your Android app, then prove it works by running it against the real app until it passes on its own. The result is a command you run on every pull request, refactor or dependency upgrade to check the running app still does what matters. Use when the user wants to create, build or design a smoke test, an end-to-end check or a verification skill for an Android app, a PR, a refactor or an upgrade, including on an emulator. Triggers on "create a smoke test", "smoke test this PR", "verify this upgrade on the emulator", "make a skill that checks the app on every PR", and `/create-android-smoke-test`.
 ---
+
+<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run ./build.sh -->
 
 # Create Smoke Test
 
@@ -9,16 +11,9 @@ This skill writes another skill: a smoke test for one app, such as `/smoke-test-
 
 Unit tests, the type checker and the build can all pass while the running app is broken. A smoke test drives the app through its real interface and checks the few things it must never get wrong. It is most useful after a refactor, a dependency or tooling upgrade, or a pull request that touches a flow users depend on.
 
-## Platform references
+## Platform
 
-How to drive the app and what counts as proof depends on the platform:
-
-| Platform | Signs in the repo | Read |
-|---|---|---|
-| Web | `package.json` with a dev server or frontend framework, `index.html` | [references/web.md](references/web.md) |
-| Android | `build.gradle(.kts)` with `com.android.application`, `AndroidManifest.xml` | [references/android.md](references/android.md) |
-
-Other platforms are not proven yet. If the repo is one, say so, and continue only if the user accepts that the platform part will be improvised.
+How to drive the app and what counts as proof is in [references/platform.md](references/platform.md). Read it before phase 0. It also says which repos this skill is for.
 
 ## Principles
 
@@ -36,8 +31,8 @@ These shape every decision below and every skill this one writes.
 ## Phase 0. Check it can run
 
 Before reading code, confirm in a minute that a run is possible:
-- the platform is detected and the tools its reference requires are available;
-- the target environment answers (dev server URL, emulator, backend);
+- the repo is one this skill is for, and the tools the platform reference requires are available;
+- the target environment answers (the app and its backend);
 - you know what to compare against: the base branch for a pull request or refactor, the previous lockfile for an upgrade.
 
 If something is missing, ask now. Reading the whole repo and then finding there is no environment wastes the user's time.
@@ -79,7 +74,7 @@ Follow [references/output-template.md](references/output-template.md). These cho
 - **Data that can fail.** For each assertion, ask what the run would show if the behaviour were broken. If a broken lookup, filter or sort would still return the expected record (it is the only one, the newest or the first), create the other records that make the difference visible.
 - **A log of its own fixes.** A dated list of what was corrected and why, at the end of `SKILL.md`. It explains odd steps to the next person and shows when the skill last matched the app.
 
-If the platform reference ships a helper script, copy it into the produced skill's folder.
+If this skill ships a helper script in `scripts/`, copy it into the produced skill's folder.
 
 ## Phase 4. Run and correct
 
@@ -91,7 +86,7 @@ Run the produced skill against the real environment, quick tier first. Classify 
 | **Flaky** | Passes on an immediate retry | Retry once. If it passes, fix the wait or the condition, and log it |
 | **Pre-existing** | Also fails on the base branch or previous version | Report it as not caused by the change |
 | **Regression** | Fails with the change and passes without it | Report it with steps to reproduce. Don't fix the app |
-| **Environment** | Server down, emulator hung, data missing | Fix the environment or ask, and note it |
+| **Environment** | Server down, tool hung, data missing | Fix the environment or ask, and note it |
 
 Comparing with the base is what makes the verdict trustworthy. Do it for every failure that isn't clearly a skill bug.
 

@@ -1,4 +1,12 @@
+<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run ./build.sh -->
+
 # Android apps
+
+## Is this the right repo?
+
+This skill is for Android apps. Signs in the repo: `build.gradle(.kts)` with `com.android.application`, `AndroidManifest.xml`.
+
+If the repo shows none of them, say so before doing anything else. Another smoke-test skill may fit it better. Continue only if the user accepts that the platform part will be improvised.
 
 How a produced smoke-test skill drives an Android app on an emulator and what it counts as evidence.
 
@@ -123,4 +131,5 @@ Order the steps to save logins and restarts: everything on the current configura
 - Restore server configuration from the baseline, then fetch it and compare: it must be identical. Log out and in so the app picks it up.
 - Restore rotation settings.
 - Stop the logcat capture.
+- Never uninstall apps or wipe app data without asking.
 - List records created in the run (use a recognisable prefix such as `Smoke`). Delete them only if the user asks.

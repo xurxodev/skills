@@ -1,5 +1,11 @@
 # Web apps
 
+## Is this the right repo?
+
+This skill is for web apps. Signs in the repo: `package.json` with a dev server or frontend framework, `index.html`.
+
+If the repo shows none of them, say so before doing anything else. Another smoke-test skill may fit it better. Continue only if the user accepts that the platform part will be improvised.
+
 How a smoke-test skill drives a web app, and what it counts as proof.
 
 ## Execution
