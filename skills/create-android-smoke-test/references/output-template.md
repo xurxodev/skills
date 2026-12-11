@@ -33,7 +33,7 @@ replace (a manual pass on the real target, a run with the real third party).>
 
 `/smoke-test-<app> [options]`
 
-- `--quick`: change-specific and critical flows only (default).
+- `--quick`: critical flows and the ones the change touches (default).
 - `--full`: every flow in references/flows.md.
 - `--steps <list>`: only these flows.
 - `--base <branch>`: what to compare failures against (default: the main branch).
@@ -45,8 +45,28 @@ replace (a manual pass on the real target, a run with the real third party).>
 Run `scripts/preflight.sh` (or the equivalent). It must:
 1. refuse any target outside the allow-list;
 2. record versions: app build, backend, commit, uncommitted changes;
-3. save the baseline of everything the run may change;
-4. start log and evidence capture into the run folder.
+3. save the baseline of everything the run may change, and check it equals the live state before accepting it (a baseline taken while another run has changed it would be restored later as if it were the original);
+4. take a lock when the run changes state shared with others (a server, a configuration, a device) and refuse to start if it is held: two runs at once corrupt each other's baseline;
+5. start log and evidence capture into the run folder.
+
+Every command in `SKILL.md` works as written from a new shell: tools it calls are on the
+PATH or called by full path, every device command names the device when two can run, and
+the scripts remember the current run folder instead of relying on an exported variable.
+What earlier runs left behind (pending deletions, permanent records) is listed apart from
+what this run left.
+
+Say where each step's output goes (the run folder) and which steps can take longer than a
+tool call allows (build, full tier, cleanup): run those in the background.
+
+## The change under test
+
+On every run, before driving the app:
+1. read what changed against `--base` (the diff, or the lockfile for an upgrade);
+2. map each changed behaviour to the flows in references/flows.md and add those to the run;
+3. for a behaviour with no flow, check it once if that stays within the agreed
+   environment and data; if not, report it as not covered.
+
+The report carries this map. Don't write it into the skill.
 
 ## Pieces
 
@@ -66,8 +86,8 @@ type, and the widgets that need a workaround.>
 See references/flows.md. Columns: id, tier (quick/full), flow, how to drive it,
 what to assert, where the proof comes from (screen, request, log, backend).
 
-Then the coverage map: each behaviour the change touches and the flow that proves
-it, or the gap the user accepted.
+Then the standing gaps: behaviours that matter and no flow can prove, as the user
+accepted them.
 
 ## Evidence
 
@@ -80,23 +100,32 @@ A step whose evidence was not saved is reported as not proven, not as passed.
 Classify it before reporting: skill bug, flaky (retry once), pre-existing (fails
 on --base too), regression, or environment.
 
+Running a flow against `--base` writes its own files (`<id>-base.*`) and never replaces
+the result or evidence of the build under test.
+
 ## Leaving it clean
 
 Run `scripts/cleanup.sh`, also after an abort: delete only what the run created,
 including what the app creates on its own while doing it (uploaded files, history
-entries, generated documents), then check it is gone. Restore configuration from the baseline and diff it (must be identical), restore
+entries, generated documents), then check it is gone. What the design accepted as
+permanent is reused or bounded as agreed, and listed in the report. Restore configuration from the baseline and diff it (must be identical), restore
 any setting the run changed, stop log capture.
 
 ## Report
 
-`<run-folder>/report.md`: build and environment, verdict, a row per flow with
-evidence links, regressions, pre-existing findings, not tested and why,
+`<run-folder>/report.md`, written by a script from the run's results (an agent retyping it
+loses rows): build and environment, verdict, a row per flow with
+evidence links, the map from the change to the flows, regressions, pre-existing findings, not tested and why (every flow of the tier that did not run is listed, with the reason),
 configuration changed and restored, suggested fixes to this skill.
+
+It ends with the checks made only for this change that are worth keeping, because
+the behaviour has to go on working. Add them to references/flows.md when the user
+asks, and run each one once.
 
 ## Never
 
 - Run outside the allow-list or against production.
-- Print or save credentials.
+- Print or save credentials, or dump a file that holds them.
 - Touch data the run did not create, or leave configuration changed.
 - Remove software or wipe data without asking.
 - Edit the app's code.

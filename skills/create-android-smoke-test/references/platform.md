@@ -12,16 +12,16 @@ How a produced smoke-test skill drives an Android app on an emulator and what it
 
 ## Requirements
 
-- The `android` CLI from Google. If the agent has Google's `android-cli` skill, use it for installation and command details.
+- The `android` CLI from Google, version 1.1 or later (`android --version`): earlier ones have no `android input` and print another layout format. If it is older, ask the user to run `android update`. If the agent has Google's `android-cli` skill, use it for installation and command details.
 - `adb` from the Android SDK platform tools (on macOS usually `~/Library/Android/sdk/platform-tools/adb`).
-- `python3`, for the layout helper in `scripts/android-layout.py`.
+- `python3`, for the checking helper in `scripts/screen.py`.
 - A debug build of the app, so that `run-as` and the local database are reachable.
 
 ## Execution
 
 | Option | Recommend when |
 |---|---|
-| **`android` CLI + adb** | Default. Read the screen with `android layout`, act with `adb shell input`, capture with `android screen capture`, assert on logcat. No changes to the app. |
+| **`android` CLI + adb** | Default. Read the screen with `android layout`, act with `android input`, capture with `android screen capture`, assert on logcat. No changes to the app. |
 | **Committed instrumented tests** (Espresso, UI Automator) | The team wants the check in CI. Heavier to iterate. |
 
 ## Preflight additions
@@ -33,10 +33,10 @@ export ANDROID_SERIAL=$DEV
 export RUN=~/smoke-runs/<app>/$(date +%Y%m%d-%H%M)-${LABEL:-run}; mkdir -p "$RUN"
 ```
 
-1. **Device.** `$ADB -s $DEV get-state` must print `device`. If not, list the AVDs (`emulator -list-avds`) and ask the user which one to start. Don't start one yourself. Pass `--device=$DEV` to every `android` command: with two emulators running, the CLI may pick the wrong one.
+1. **Device.** `$ADB -s $DEV get-state` must print `device`. If not, list the AVDs (`emulator -list-avds`) and ask the user which one to start. Don't start one yourself. Pass `--device=$DEV` to every `android` command (`android input --device=$DEV tap …`): with two emulators running, the CLI may pick the wrong one.
 2. **Form factor.** If a step needs rotation or landscape, ask for a tablet AVD. Many apps lock phones to portrait and never rotate.
 3. **Build under test.** Install with `$ADB install -r <apk>`, which keeps the login and data. Record `versionName` (`dumpsys package <package>`), the APK timestamp, the commit and whether the checkout has uncommitted changes. A build from an uncommitted merge must say so in the report.
-4. **Server.** Read the server URL and credentials from the project's config file (for example `local.properties`) without printing them. Check the server answers before starting. If it is on a private network, ask the user to connect.
+4. **Server.** Read the server URL and credentials from the project's config file (for example `local.properties`) inside a script, without printing them or the file. Check the server answers before starting. If it is on a private network, ask the user to connect.
 5. **Baseline.** Save any server-side configuration the run may change to `$RUN/<name>-before.json`.
 6. **Logs.** Clear them with `$ADB logcat -c`, then keep a capture running in the background: `$ADB logcat -v time > "$RUN/logcat.txt"`.
 
@@ -48,16 +48,17 @@ To tell a regression from a pre-existing failure, install the base build (the pr
 
 ## Driving the app
 
-- **Read the screen** with the helper. It prints text, resource id, centre and state for each element:
+- **Act with `android input`**: `tap`, `text`, `scroll`, `swipe` and `key`, with selectors such as `text=Save` or `id=submit`. Use it even where other guides, including the `android-cli` skill, say `adb shell input`. `--wait=<ms>` waits for the target, `scroll --until=<selector>` looks further down a list, and `text` replaces what the field holds. It exits with an error when nothing or too much matches: narrow the selector (`text=/^Save$/`) before reaching for `--match=first`.
+- **Check with the helper**, `scripts/screen.py`: `read` prints the screen compactly, `wait` proves something shows up, and `absent` proves it does not (it fails if the screen can't be read). `android input` can't do the last two.
+- **Keep the evidence.** The helper logs what it saw. Send the output of each action to the same log, and chain with `&&` so a missed one stops the step:
   ```bash
-  L() { android layout --device=$DEV 2>/dev/null | python3 <produced-skill-dir>/scripts/android-layout.py; }
+  set -o pipefail
+  S=<produced-skill-dir>/scripts/screen.py
+  android input --device=$DEV tap --wait=5000 'text=Save' | tee -a "$RUN/Q1.log" && python3 $S Q1 wait "Saved"
   ```
-  It prints nothing while the layout can't be read (animations, WebViews). Poll again.
-- **Act** with `$ADB shell input tap X Y`, `input text`, `input keyevent 4` (back) and `input swipe` (scroll). Take coordinates from the latest read. Never reuse them after the screen changes.
-- **Wait** by polling `L` until the expected text appears, about once a second with a 20-second timeout.
-- **Typing.** Wait about 1.5 seconds after focusing a field before `input text`, or the first characters get lost. Some fields (dates, masked inputs) drop characters: type, read the field back, and fix what's missing.
-- **Clear a field** with select-all (`input keycombination 113 29`) and delete (`keyevent 67`), then type.
-- **Unlabelled controls** (icon buttons, floating action buttons) may not appear with text. List the clickable elements from the raw `android layout` output and pick the one at the expected position.
+  Wrap app-specific sequences (open a form, go home) in scripts that do the same.
+- **Typing.** Some fields (dates, masked inputs) drop characters: read the field back and fix what's missing.
+- **Controls no selector reaches** (unlabelled icons, some dropdown options): take `android screen capture --annotate`, look at it, turn the label number into coordinates with `android screen resolve --screenshot=<png> --string='tap #7'`, and tap them with `adb shell input`. Never write fixed coordinates into the skill.
 - **Rotation.** `settings put system accelerometer_rotation 0`, then `user_rotation 1` (landscape) or `0` (portrait). Some emulators revert it after an app restart: set it right before each rotation step and read it back with `dumpsys window displays` (`mCurrentRotation`). Restore it in the cleanup.
 - **Local data.** On a debug build, read the app's database with `adb exec-out run-as <package> cat databases/<db>.db > "$RUN/app.db"` and query it with `sqlite3`. Useful to tell local records from server-only ones.
 - **Configuration read at login.** Many apps only load remote configuration at login. After changing it, log out and in again, then check the log for the new values before continuing.
@@ -132,4 +133,4 @@ Order the steps to save logins and restarts: everything on the current configura
 - Restore rotation settings.
 - Stop the logcat capture.
 - Never uninstall apps or wipe app data without asking.
-- List records created in the run (use a recognisable prefix such as `Smoke`). Delete them only if the user asks.
+- Delete the records the run created, as agreed in the design, and check they are gone. Mark them with a recognisable prefix such as `Smoke` plus a run tag, and list in the report any that stay.

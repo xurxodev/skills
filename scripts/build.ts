@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const platforms: Platform[] = [
     { name: "web", scripts: [] },
-    { name: "android", scripts: ["android-layout.py"] },
+    { name: "android", scripts: ["screen.py"] },
 ];
 
 const notice = "<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change the source and run yarn build -->\n\n";

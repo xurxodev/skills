@@ -27,6 +27,11 @@ These shape every decision below and every skill this one writes.
 6. **A failure is not yet a regression.** Before reporting a failure as caused by the change, check whether it also fails without the change.
 7. **The first draft is wrong.** Only running it shows how. A skill is ready when it passes without the help of the session that wrote it.
 8. **Report, don't fix.** The smoke test finds problems in the app. It never edits the app's code.
+9. **Never print a secret.** Whatever a command prints stays in the session transcript. Don't open or dump files that hold credentials (`.env`, `local.properties`, key and config files), not even to find the key names: separators and layouts vary, and a command that cuts at the wrong one prints the value. Print only the name at the start of each line, and let scripts read the values:
+
+   ```bash
+   grep -oE '^[[:space:]]*[A-Za-z_][A-Za-z0-9_.-]*' <file>   # names only
+   ```
 
 ## Phase 0. Check it can run
 
@@ -53,11 +58,11 @@ Don't interview the user from a blank page. Propose a design with a default for 
 
 The proposal covers:
 1. **Flows, in two tiers.**
-   - *Quick*: the change-specific flows plus the critical ones. Target a few minutes.
+   - *Quick*: the critical flows, plus the ones the change under test touches, chosen again on every run. Target a few minutes.
    - *Full*: adds the rest of the important flows, and opens every main section of the app once, so that damage outside the change shows up.
    For each flow: what to do, what to assert, and where the proof comes from.
    Add a **coverage map**: every behaviour the change touches, with the flow that proves it. A behaviour with no flow is a gap the user has to accept by name, not a line to discover later under "not tested".
-2. **Environment and data.** Which instance, which test data, which accounts are off-limits, what counts as production.
+2. **Environment and data.** Which instance, which test data, which accounts are off-limits, what counts as production. List what a run creates and how the cleanup removes each kind. For what can't be removed, say how its growth is bounded (for example one record reused by every run) and what it sets off (notifications, approvals, workflows), and have the user accept it by name.
 3. **External systems.** For each one: an existing fake (where is it?), the real one in a sandbox, a new fake (separate work, needs approval), or skip and report as not tested.
 4. **Execution.** The options from the platform reference, with a recommendation.
 5. **Trace.** Where run artifacts go (outside the repo by default), and whether the tool must leave no trace in the repo at all.
@@ -71,11 +76,12 @@ Follow [references/output-template.md](references/output-template.md). These cho
 
 - **Scripts for what is deterministic.** Preflight checks, baseline capture, restore and diff, log filtering, cleanup: put them in small scripts in the produced skill's folder. Prose is for judgment. Scripts are faster, cheaper and do the same thing every run.
 - **Flows in their own file.** Keep `SKILL.md` short and the flow table in `references/flows.md`, so the skill can grow without filling the context.
+- **Made for the next change, not only this one.** The produced skill reads the diff on every run and chooses what to check from it. `references/flows.md` holds what must keep working; what one change touches goes in that run's report.
 - **Evidence written by the tooling.** The step that drives the app also saves its requests, logs and backend reads to the run folder. Evidence that an agent retypes, copies from another step or rebuilds afterwards proves nothing.
 - **Data that can fail.** For each assertion, ask what the run would show if the behaviour were broken. If a broken lookup, filter or sort would still return the expected record (it is the only one, the newest or the first), create the other records that make the difference visible.
 - **A log of its own fixes.** A dated list of what was corrected and why, at the end of `SKILL.md`. It explains odd steps to the next person and shows when the skill last matched the app.
 
-If this skill ships a helper script in `scripts/`, copy it into the produced skill's `scripts/` and use it from there. Don't write a second version of what it does: if it falls short, extend the copy.
+If this skill ships a helper script in `scripts/`, copy it into the produced skill's `scripts/` before driving the app, and drive the app with it from the first action. Don't write a second script that does the same job: if the copy falls short, extend it.
 
 ## Phase 4. Run and correct
 
@@ -87,9 +93,9 @@ Run the produced skill against the real environment, quick tier first. Classify 
 | **Flaky** | Passes on an immediate retry | Retry once. If it passes, fix the wait or the condition, and log it |
 | **Pre-existing** | Also fails on the base branch or previous version | Report it as not caused by the change |
 | **Regression** | Fails with the change and passes without it | Report it with steps to reproduce. Don't fix the app |
-| **Environment** | Server down, tool hung, data missing | Fix the environment or ask, and note it |
+| **Environment** | Server down, tool hung, data missing, state left by an earlier install | Fix the environment or ask, and note it. A crash on an app installed over old data is reproduced on a clean install before it is reported as a finding |
 
-Comparing with the base is what makes the verdict trustworthy. Do it for every failure that isn't clearly a skill bug.
+Comparing with the base is what makes the verdict trustworthy. Do it for every failure that isn't clearly a skill bug. Write the base run's results and evidence under their own names, so they never replace those of the build under test.
 
 Save evidence for every step, but don't read every screenshot back into the context. Read them when a step fails or when the assertion is visual. Logs and requests are cheaper proof.
 
@@ -99,7 +105,8 @@ Then run the full tier. Every flow in it has to be built and run: a row that say
 
 The session that wrote the skill knows things the skill doesn't say. Before calling it done:
 - run it in a fresh context (a new session, or a subagent that gets only the skill and the target), from the start, as a user would invoke it;
-- it is done after **two clean runs in a row** of each tier: every step passes or is correctly classified, its evidence was saved by the skill's own tooling, cleanup left nothing behind, and no fix to the skill was needed.
+- while it runs, don't use the same device, server or configuration from your own session: the run's baseline and cleanup assume they are untouched. Anything you need to explore waits, or uses another device and no shared state;
+- it is done after **two clean runs in a row** of each tier: every step passes or is correctly classified, its evidence was saved by the skill's own tooling, cleanup left nothing behind beyond what the design accepted, and no fix to the skill was needed.
 
 Check also that it is installable and discoverable: the frontmatter parses, the name works as a command, and the description triggers on the phrases the user would say.
 

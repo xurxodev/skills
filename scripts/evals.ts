@@ -26,10 +26,11 @@ const evalOptions = [
     "--trust-plugin", // it is our own code, don't ask
     "--no-publish", // keep the report on this machine
     "--ablation", "none", // only with the plugin, no second round without it
+    "--allow-tools", "Bash", // only for the cases that list it in allowed_tools
 ];
 
 /** Safety stop, in estimated API dollars. Override with --max-cost-usd. */
-const maxCostUsd = "2";
+const maxCostUsd = "4";
 
 // ---------------------------------------------------------------------------
 // Steps
