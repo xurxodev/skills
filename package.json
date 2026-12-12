@@ -8,11 +8,14 @@
     "build": "node scripts/build.ts",
     "build:check": "node scripts/build.ts --check",
     "typecheck": "tsc",
+    "validate": "node scripts/validate.ts",
+    "test": "node --test scripts/*.test.ts",
     "evals": "node scripts/evals.ts"
   },
   "devDependencies": {
     "@types/node": "^24",
-    "typescript": "~5.9"
+    "typescript": "~5.9",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=24"

@@ -2,12 +2,17 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noEmit": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["scripts"]
+  "include": [
+    "scripts"
+  ]
 }
