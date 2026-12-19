@@ -16,7 +16,7 @@ Both are meta-skills. They don't test your app: they build the skill that does. 
 
 What you get is a slash command such as `/smoke-test-<app>` that you can run on every future pull request.
 
-Install the one for your platform. In Claude Code the plugin updates itself. With [skills.sh](https://skills.sh), for other agents, you get an editable copy that you update by hand and need Node 22.20 or later.
+Install the one for your platform. In Claude Code the plugin doesn't update itself by default (see [Updating](#updating)). With [skills.sh](https://skills.sh), for other agents, you get an editable copy that you update by hand and need Node 22.20 or later.
 
 ```bash
 claude plugin marketplace add xurxodev/skills
@@ -41,6 +41,15 @@ npx skills@latest add xurxodev/skills --skill create-android-smoke-test
 ```
 
 Needs the `gh` CLI, the `android` CLI, `adb`, `python3` and an emulator.
+
+## Updating
+
+Claude Code leaves auto-update off for third-party marketplaces. Turn it on in `/plugin` for the `xurxodev` marketplace, or update by hand and start a new session:
+
+```bash
+claude plugin marketplace update xurxodev
+claude plugin update web-smoke-test@xurxodev      # or android-smoke-test@xurxodev
+```
 
 ## Repository layout
 
