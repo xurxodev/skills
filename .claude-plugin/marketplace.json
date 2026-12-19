@@ -20,7 +20,6 @@
         "web"
       ],
       "strict": false,
-      "version": "0.1.0",
       "skills": [
         "./skills/create-web-smoke-test"
       ]
@@ -39,7 +38,6 @@
         "emulator"
       ],
       "strict": false,
-      "version": "0.1.0",
       "skills": [
         "./skills/create-android-smoke-test"
       ]
