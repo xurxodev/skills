@@ -108,6 +108,8 @@ The session that wrote the skill knows things the skill doesn't say. Before call
 - while it runs, don't use the same device, server or configuration from your own session: the run's baseline and cleanup assume they are untouched. Anything you need to explore waits, or uses another device and no shared state;
 - it is done after **two clean runs in a row** of each tier: every step passes or is correctly classified, its evidence was saved by the skill's own tooling, cleanup left nothing behind beyond what the design accepted, and no fix to the skill was needed.
 
+Any change to the produced skill, its scripts or its flows starts the count again. A run by the session that wrote it doesn't count, however clean. If you can't complete the runs, hand it over as **not ready**, and say which runs are missing.
+
 Check also that it is installable and discoverable: the frontmatter parses, the name works as a command, and the description triggers on the phrases the user would say.
 
 ## Phase 6. Hand over

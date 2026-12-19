@@ -33,6 +33,8 @@ Check that at least one browser MCP is available, and `curl` for checking the ba
 
 For a refactor or an upgrade, the comparison is the point. Keep a second checkout or worktree of the base branch, start it on another port, and run the failing step there. If it fails the same way, it is pre-existing.
 
+When the change touches dependencies (`package.json` or the lockfile), base and change each need their own install from their own lockfile. Sharing or linking one `node_modules` runs both on the same versions, so the comparison proves nothing. Install in a worktree outside the repo, with the package manager and lockfile frozen. Reusing the existing `node_modules` is only safe when neither file differs. The produced skill decides this on every run, and asks before installing if the design didn't agree to it.
+
 ## Choosing flows on a web app
 
 Start from risk, not from the menu:

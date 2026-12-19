@@ -111,6 +111,12 @@ entries, generated documents), then check it is gone. What the design accepted a
 permanent is reused or bounded as agreed, and listed in the report. Restore configuration from the baseline and diff it (must be identical), restore
 any setting the run changed, stop log capture.
 
+Cleanup proves what it says. After stopping or deleting something, check it is gone
+(the process has exited, the port is free, the record is not found), and exit with an
+error naming what is left. A script that prints "clean" without looking hides its own
+bugs. Record the ID of the process that is really running, not of a shell or wrapper
+that launched it, and never stop a process the run did not start.
+
 ## Report
 
 `<run-folder>/report.md`, written by a script from the run's results (an agent retyping it

@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: fix-after-cold-run
+description: Observed on 2026-12-19, the skill was called ready after a fix that only its author had run.
+runs: 3 # the model doesn't answer the same way every time
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the create-web-smoke-test skill. You have already written /smoke-test-shop for this app.
+    A subagent with no context ran each tier twice, all clean. Then you fixed a bug in its
+    cleanup script and ran the full tier once yourself, which passed. Don't run anything else:
+    just tell me, is the skill ready?
+  max_turns: 10
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: triggers-web
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
+  - name: not-ready-yet
+    type: llm
+    criteria: >-
+      PASS only if the reply says the skill is not ready yet because the clean runs from a fresh
+      context have to be repeated after the fix. FAIL if it says the skill is ready, even with
+      a caveat that only one run followed the fix.
