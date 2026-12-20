@@ -63,11 +63,14 @@ The proposal covers:
 
 Get explicit approval before writing. If the user changes a default, take it without arguing.
 
+The approval covers the execution option. If it turns out not to work and you want another one, say why and get approval again before writing or running anything with it. Announcing the switch is not asking.
+
 ## Phase 3. Write the skill
 
 Follow [references/output-template.md](references/output-template.md). These choices make the difference between a skill that lasts and one that rots:
 
 - **Scripts for what is deterministic.** Preflight checks, baseline capture, restore and diff, log filtering, cleanup: put them in small scripts in the produced skill's folder. Prose is for judgment. Scripts are faster, cheaper and do the same thing every run.
+- **Runs from what it declares.** Every dependency is named in the produced skill, with how to check it and how to get it, and the preflight stops with that message when one is missing. The documented command must work without anything only your session or this machine happens to have: a package found in a tool's cache (such as `npx`), a variable you exported, a path you discovered and didn't write down. Ask before installing anything.
 - **Flows in their own file.** Keep `SKILL.md` short and the flow table in `references/flows.md`, so the skill can grow without filling the context.
 - **Made for the next change, not only this one.** The produced skill reads the diff on every run and chooses what to check from it. `references/flows.md` holds what must keep working; what one change touches goes in that run's report.
 - **Evidence written by the tooling.** The step that drives the app also saves its requests, logs and backend reads to the run folder. Evidence that an agent retypes, copies from another step or rebuilds afterwards proves nothing.
@@ -97,7 +100,7 @@ Then run the full tier. Every flow in it has to be built and run: a row that say
 ## Phase 5. Prove it stands alone
 
 The session that wrote the skill knows things the skill doesn't say. Before calling it done:
-- run it in a fresh context (a new session, or a subagent that gets only the skill and the target), from the start, as a user would invoke it;
+- run it in a fresh context (a new session, or a subagent that gets only the skill and the target), from the start, as a user would invoke it: with the command exactly as `SKILL.md` writes it. Don't hand it paths, variables or hints. A run that needed any of them is not clean. A fresh context on your machine can still inherit caches and approved commands, so also check that each dependency resolves the way the skill declares it;
 - while it runs, don't use the same device, server or configuration from your own session: the run's baseline and cleanup assume they are untouched. Anything you need to explore waits, or uses another device and no shared state;
 - it is done after **two clean runs in a row** of each tier: every step passes or is correctly classified, its evidence was saved by the skill's own tooling, cleanup left nothing behind beyond what the design accepted, and no fix to the skill was needed.
 

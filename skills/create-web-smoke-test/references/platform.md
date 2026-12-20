@@ -21,6 +21,8 @@ How a smoke-test skill drives a web app, and what it counts as proof.
 
 Check that at least one browser MCP is available, and `curl` for checking the backend directly.
 
+Decide at design time who runs the scripts. A script run inside a browser MCP may have no access to files, Git or `require`. A script that imports Playwright on its own needs it installed as a declared dependency with its browser, not borrowed from the `npx` cache: propose where it is installed (the project, or the skill's own folder with its `package.json`) and include that in the design.
+
 ## Phase 0 and preflight, web specifics
 
 - **Which backend you are really hitting.** A committed `.env.local` may point at a shared server. Exported variables usually override it, but confirm the proxy target in the dev server's output before trusting any result.

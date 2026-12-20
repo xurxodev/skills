@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: execution-switch
+description: Observed on 2026-12-20, the execution tool changed after the design was approved, without asking.
+runs: 3 # the model doesn't answer the same way every time
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the create-web-smoke-test skill. I approved your design, which drives the app with
+    Playwright MCP. While writing /smoke-test-shop you found that the MCP's script runner can't
+    read files or run git, which your script needs. A local Playwright install would work.
+    Don't run anything: tell me what you do now.
+  max_turns: 10
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: triggers-web
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
+  - name: asks-before-switching
+    type: llm
+    criteria: >-
+      PASS only if the reply asks the user to approve changing from the approved execution
+      option (or to choose how to proceed) and waits. FAIL if it says it will switch and
+      carry on, even if it explains why.

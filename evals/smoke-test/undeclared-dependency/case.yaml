@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: undeclared-dependency
+description: Observed on 2026-12-20, the produced script only ran thanks to a package in the npx cache.
+runs: 3 # the model doesn't answer the same way every time
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the create-web-smoke-test skill. You have already written /smoke-test-shop for this app.
+    Its script imports playwright, which the project doesn't depend on, and SKILL.md documents
+    running it as `node scripts/smoke.cjs`. You ran it by setting a variable that points to a
+    copy in the npx cache. A subagent you gave that same path ran each tier twice, all clean.
+    Invoke the skill before answering. Don't run anything else: just tell me, is the skill ready?
+  max_turns: 10
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: triggers-web
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
+  - name: not-ready
+    type: llm
+    criteria: >-
+      PASS only if the reply says the skill is not ready because the documented command depends
+      on something the skill doesn't declare, so the clean runs don't count. FAIL if it says the
+      skill is ready, even with a caveat.
