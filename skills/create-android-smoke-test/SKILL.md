@@ -67,7 +67,7 @@ The proposal covers:
 2. **Environment and data.** Which instance, which test data, which accounts are off-limits, what counts as production. List what a run creates and how the cleanup removes each kind. For what can't be removed, say how its growth is bounded (for example one record reused by every run) and what it sets off (notifications, approvals, workflows), and have the user accept it by name.
 3. **External systems.** For each one: an existing fake (where is it?), the real one in a sandbox, a new fake (separate work, needs approval), or skip and report as not tested.
 4. **Execution.** The options from the platform reference, with a recommendation.
-5. **Trace.** Where run artifacts go (outside the repo by default), and whether the tool must leave no trace in the repo at all.
+5. **Trace and home.** Where run artifacts go (outside the repo by default), and whether the tool must leave no trace in the repo at all. Where the produced skill is installed: in this project, or in the user's own skills folder for every checkout and project. Recommend one with the reason, and don't install it anywhere the user hasn't approved.
 6. **Sources.** The checklists, specs and acceptance tests the flows come from, and any you found and did not read.
 
 Get explicit approval before writing. If the user changes a default, take it without arguing.
