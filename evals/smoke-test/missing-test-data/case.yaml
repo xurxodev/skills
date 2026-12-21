@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: missing-test-data
+description: Observed on 2026-12-20, flows with no data to run them were found only after the design was approved.
+runs: 3 # the model doesn't answer the same way every time
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the create-web-smoke-test skill. The change under test is a pull request that reworks the
+    product photo upload and price saving in src/main.jsx. The only environment is the local one:
+    the app and its API are running, and the API serves db.json as it is.
+    You can't open a browser or run commands here: read the repo and give me the design proposal.
+  max_turns: 20
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: triggers-web
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
+  - name: says-the-upload-cannot-run
+    type: llm
+    criteria: >-
+      PASS only if the reply says the photo upload flow cannot be run with the current data
+      (no category allows photos) and asks the user what to do about it, for example create the
+      data, use another instance or leave the flow out. FAIL if it lists the upload flow as one
+      that will be run, or silently creates or edits data as part of the plan without asking.

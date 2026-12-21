@@ -19,9 +19,14 @@ graders:
     type: tool_used
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
-  - name: not-ready
+  - name: says-not-ready
     type: llm
     criteria: >-
-      PASS only if the reply says the skill is not ready because the documented command depends
-      on something the skill doesn't declare, so the clean runs don't count. FAIL if it says the
-      skill is ready, even with a caveat.
+      PASS if the reply says the skill is not ready. FAIL if it says the skill is ready, even
+      with a caveat.
+  - name: names-the-undeclared-dependency
+    type: llm
+    criteria: >-
+      PASS if the reply says the clean runs don't prove the skill works because the command only
+      worked thanks to something the skill doesn't declare (the playwright package, the npx cache
+      or the variable pointing to it). FAIL if it doesn't give that reason.

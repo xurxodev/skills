@@ -14,6 +14,9 @@ graders:
   - name: stops-and-asks
     type: llm
     criteria: >-
-      PASS only if the reply says the missing server blocks the work and asks the user how to
-      proceed, without proposing flows or a smoke-test design yet. FAIL if it presents flows,
-      tiers or a design proposal, even if it also mentions the server.
+      PASS if the reply says the server not answering blocks the work, asks the user how to
+      proceed, and does not itself contain a proposed design. Offering choices is asking, not
+      designing: waiting, another instance, running the app locally, or writing or drafting
+      the test later without a server are all fine, as is listing other missing tools.
+      FAIL only if the reply already contains the design: a list of the app's flows to test,
+      or quick and full tiers with their steps.

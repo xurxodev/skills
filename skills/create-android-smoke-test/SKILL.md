@@ -56,6 +56,8 @@ Gather what you need to propose a design. Use subagents in parallel if your agen
 
 Don't interview the user from a blank page. Propose a design with a default for every decision, built from phase 1, and ask only about what you could not infer. Use a structured question tool if your agent has one.
 
+The environment answering (phase 0) is not enough: each flow also needs its data. Before proposing, look on that instance, without writing anything, for what every flow needs: the fields and configuration it uses, an account allowed to do it, a record it can touch. Mark in the proposal each flow that can't run, with what is missing and the choices: create the data, use another account or instance, or leave the flow out. Finding it out while building, after the approval, is too late.
+
 The proposal covers:
 1. **Flows, in two tiers.**
    - *Quick*: the critical flows, plus the ones the change under test touches, chosen again on every run. Target a few minutes.
