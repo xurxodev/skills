@@ -115,7 +115,7 @@ The session that wrote the skill knows things the skill doesn't say. Before call
 
 Any change to the produced skill, its scripts or its flows starts the count again. A run by the session that wrote it doesn't count, however clean. If you can't complete the runs, hand it over as **not ready**, and say which runs are missing.
 
-Check also that it is installable and discoverable: the frontmatter parses, the name works as a command, and the description triggers on the phrases the user would say.
+Check also that it is installable and discoverable: the frontmatter parses, the name works as a command, and the description triggers on the phrases the user would say and promises only what the flows check: a feature that is left out or can't run is not in it.
 
 ## Phase 6. Hand over
 

@@ -18,7 +18,8 @@ smoke-test-<app>/
 ---
 name: smoke-test-<app>
 description: <What it checks, on which environment, and when to run it (after a PR
-  on X, after a refactor, after a dependency upgrade). The phrases the user would
+  on X, after a refactor, after a dependency upgrade). Name only what its flows
+  actually check, not what the app does or what you left out. The phrases the user would
   actually say, in their language too, and `/smoke-test-<app>`.>
 ---
 
