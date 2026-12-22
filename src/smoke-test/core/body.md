@@ -1,6 +1,6 @@
 # Create Smoke Test
 
-This skill writes another skill: a smoke test for one app, such as `/smoke-test-<app>`. It is done when that skill passes against the real app in a session that knows nothing about how it was written.
+This skill writes another skill: a smoke test for one app, such as `smoke-test-<app>`. It is done when that skill passes against the real app in a session that knows nothing about how it was written.
 
 Unit tests, the type checker and the build can all pass while the running app is broken. A smoke test drives the app through its real interface and checks the few things it must never get wrong. It is most useful after a refactor, a dependency or tooling upgrade, or a pull request that touches a flow users depend on.
 

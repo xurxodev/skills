@@ -22,7 +22,8 @@ name: smoke-test-<app>
 description: <What it checks, on which environment, and when to run it (after a PR
   on X, after a refactor, after a dependency upgrade). Name only what its flows
   actually check, not what the app does or what you left out. The phrases the user would
-  actually say, in their language too, and `/smoke-test-<app>`.>
+  actually say, in their language too, and `smoke-test-<app>`, with no `/` or `$`:
+  each agent invokes skills its own way.>
 ---
 
 # Smoke test: <app>
@@ -32,7 +33,8 @@ replace (a manual pass on the real target, a run with the real third party).>
 
 ## Run it
 
-`/smoke-test-<app> [options]`
+<The command as the agent in use invokes it, for example `/smoke-test-<app> [options]`
+in Claude Code or `$smoke-test-<app> [options]` in Codex.>
 
 - `--quick`: critical flows and the ones the change touches (default).
 - `--full`: every flow in references/flows.md.
