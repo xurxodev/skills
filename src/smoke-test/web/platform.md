@@ -21,6 +21,8 @@ Check that at least one browser MCP is available, and `curl` for checking the ba
 
 Decide at design time who runs the scripts. A script run inside a browser MCP may have no access to files, Git or `require`. A script that imports Playwright on its own needs it installed as a declared dependency with its browser, not borrowed from the `npx` cache: propose where it is installed (the project, or the skill's own folder with its `package.json`) and include that in the design.
 
+The produced `SKILL.md` runs in any agent: it names no tool or call syntax that belongs to one (`functions.exec`, `mcp__…`), and calls MCP tools by the name their server gives them. A script that runs inside the browser MCP reaches it as a file, never as text the agent reads and pastes into `code`. The MCP only reads files in the workspace, so when the skill lives elsewhere its runner writes the script into the workspace or the MCP's output folder, prints the path to pass as `filename` to `browser_run_code_unsafe`, and removes the file in the cleanup.
+
 If the user watches the browser MCP, the script must drive the MCP's own page. A script that opens its own browser or context runs unseen and leaves the tab the user is looking at on `about:blank`. If the script has to use its own browser, say so in the design: the user won't see the run.
 
 ## Phase 0 and preflight, web specifics
