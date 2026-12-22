@@ -22,6 +22,8 @@ Install the one for your platform. In Claude Code the plugin doesn't update itse
 claude plugin marketplace add xurxodev/skills
 ```
 
+The only official source of these skills is [`xurxodev/skills`](https://github.com/xurxodev/skills). Install them with the exact commands below, not from a search or a ranking: a copy with a similar name isn't mine.
+
 ### Web apps: `create-web-smoke-test`
 
 ```bash
