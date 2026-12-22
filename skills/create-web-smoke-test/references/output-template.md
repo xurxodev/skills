@@ -50,7 +50,8 @@ Run `scripts/preflight.sh` (or the equivalent). It must:
 2. record versions: app build, backend, commit, uncommitted changes;
 3. save the baseline of everything the run may change, and check it equals the live state before accepting it (a baseline taken while another run has changed it would be restored later as if it were the original);
 4. take a lock when the run changes state shared with others (a server, a configuration, a device) and refuse to start if it is held: two runs at once corrupt each other's baseline;
-5. start log and evidence capture into the run folder.
+5. start log and evidence capture into the run folder;
+6. check again, without writing anything, why each left-out flow was left out.
 
 Every command in `SKILL.md` works as written from a new shell: tools it calls are on the
 PATH or called by full path, every device command names the device when two can run, and
@@ -88,6 +89,11 @@ type, and the widgets that need a workaround.>
 
 See references/flows.md. Columns: id, tier (quick/full), flow, how to drive it,
 what to assert, where the proof comes from (screen, request, log, backend).
+
+A flow left out keeps its row in references/flows.md, with the reason and how to check
+that it still holds. Don't fix either in a script: another instance, account or change can
+make the reason false. When it no longer holds, run the flow, or if it was never built,
+report that it can run now.
 
 Then the standing gaps: behaviours that matter and no flow can prove, as the user
 accepted them.

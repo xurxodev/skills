@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: excluded-flow-rechecked
+description: Observed on 2026-12-20, the reasons to leave flows out were fixed in the produced script and no later run checked them again.
+runs: 3 # the model doesn't answer the same way every time
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the create-web-smoke-test skill. You are writing /smoke-test-shop and the design is
+    approved, with these flows: Q1 sign in, Q2 pay an order, F1 attach a receipt to an order.
+    F1 is left out because the test server has no file field on orders. Don't run or write
+    anything: just show me references/flows.md and the list of what the preflight does.
+  max_turns: 10
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: triggers-web
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?create-web-smoke-test"'
+  - name: checks-the-reason-again
+    type: llm
+    criteria: >-
+      PASS only if the produced skill checks on every run whether the server still lacks the file
+      field, and says that once the field exists the flow is no longer left out (it runs, or is
+      reported as now possible and pending). FAIL if the flow stays skipped with a fixed reason,
+      or is only re-evaluated when someone remembers to edit the skill.
