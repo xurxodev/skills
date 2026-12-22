@@ -118,6 +118,11 @@ entries, generated documents), then check it is gone. What the design accepted a
 permanent is reused or bounded as agreed, and listed in the report. Restore configuration from the baseline and diff it (must be identical), restore
 any setting the run changed, stop log capture.
 
+What a run needs only to execute goes too: clones of the repo, build outputs,
+installable packages and copies of credential files. The run folder keeps the report and
+the evidence. A build that later runs can reuse, such as the base branch's, is stored
+once outside the run folders, named by its commit, and replaces the previous one.
+
 Cleanup proves what it says. After stopping or deleting something, check it is gone
 (the process has exited, the port is free, the record is not found), and exit with an
 error naming what is left. A script that prints "clean" without looking hides its own
