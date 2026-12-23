@@ -7,9 +7,9 @@
   "description": "XurxoDev's agent skills for developing with AI without losing control.",
   "plugins": [
     {
-      "name": "web-smoke-test",
+      "name": "web-skills",
       "source": "./",
-      "description": "Design a smoke test tailored to your web app and verify every pull request.",
+      "description": "Skills for web apps: create a smoke test tailored to yours and check your changes.",
       "category": "engineering",
       "keywords": [
         "smoke-test",
@@ -20,14 +20,15 @@
         "web"
       ],
       "strict": false,
+      "version": "1.0.0",
       "skills": [
         "./skills/create-web-smoke-test"
       ]
     },
     {
-      "name": "android-smoke-test",
+      "name": "android-skills",
       "source": "./",
-      "description": "Design a smoke test tailored to your Android app and verify every pull request.",
+      "description": "Skills for Android apps: create a smoke test tailored to yours and check your changes.",
       "category": "engineering",
       "keywords": [
         "smoke-test",
@@ -38,6 +39,7 @@
         "emulator"
       ],
       "strict": false,
+      "version": "1.0.0",
       "skills": [
         "./skills/create-android-smoke-test"
       ]

@@ -27,7 +27,7 @@ The only official source of these skills is [`xurxodev/skills`](https://github.c
 ### Web apps: `create-web-smoke-test`
 
 ```bash
-claude plugin install web-smoke-test@xurxodev
+claude plugin install web-skills@xurxodev
 # other agents
 npx skills@latest add xurxodev/skills --skill create-web-smoke-test
 ```
@@ -37,7 +37,7 @@ Needs the `gh` CLI and a browser MCP (Playwright MCP or Chrome DevTools MCP).
 ### Android apps: `create-android-smoke-test`
 
 ```bash
-claude plugin install android-smoke-test@xurxodev
+claude plugin install android-skills@xurxodev
 # other agents
 npx skills@latest add xurxodev/skills --skill create-android-smoke-test
 ```
@@ -88,7 +88,7 @@ Claude Code leaves auto-update off for third-party marketplaces. Turn it on in `
 
 ```bash
 claude plugin marketplace update xurxodev
-claude plugin update web-smoke-test@xurxodev      # or android-smoke-test@xurxodev
+claude plugin update web-skills@xurxodev      # or android-skills@xurxodev
 ```
 
 ## Repository layout
