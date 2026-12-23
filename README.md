@@ -14,7 +14,7 @@ If you want to hear about new skills and how I use them on client projects, join
 
 Both are meta-skills. They don't test your app: they build the skill that does. Each one reads the change and the app, proposes which flows matter most, and agrees the design with you. Then it writes the skill and runs it against your real environment. When something fails, it checks whether the failure also happens without your change. It's done when the skill passes twice in a row in a session that didn't write it.
 
-What you get is a slash command such as `/smoke-test-<app>` that you can run on every future pull request.
+What you get is a slash command such as `/smoke-test-<app>` that you can run whenever you want to check a change.
 
 Install the one for your platform. In Claude Code the plugin doesn't update itself by default (see [Updating](#updating)). With [skills.sh](https://skills.sh), for other agents, you get an editable copy that you update by hand and need Node 22.20 or later.
 
@@ -43,6 +43,17 @@ npx skills@latest add xurxodev/skills --skill create-android-smoke-test
 ```
 
 Needs the `gh` CLI, the `android` CLI, `adb`, `python3` and an emulator.
+
+### First run
+
+Open a new session in your app's repository and run the skill you installed:
+
+| Agent | Web | Android |
+|---|---|---|
+| Claude Code | `/create-web-smoke-test` | `/create-android-smoke-test` |
+| Codex | `$create-web-smoke-test` | `$create-android-smoke-test` |
+
+It proposes a design and waits for your approval before writing anything. The result is a new skill for your app. Run it whenever you want to check a change (a pull request, a refactor or a dependency upgrade): `/smoke-test-<app>` in Claude Code, `$smoke-test-<app>` in Codex.
 
 ## Updating
 
