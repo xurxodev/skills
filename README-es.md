@@ -55,6 +55,33 @@ Abre una sesión nueva en el repositorio de tu aplicación y ejecuta la skill qu
 
 Te propone un diseño y espera tu aprobación antes de escribir nada. El resultado es una skill nueva para tu aplicación. Ejecútala cuando quieras comprobar un cambio (un pull request, un refactor o una actualización de dependencias): `/smoke-test-<app>` en Claude Code, `$smoke-test-<app>` en Codex.
 
+## Ejemplo de informe
+
+De una pasada real sobre [`android/architecture-samples`](https://github.com/android/architecture-samples), la app de tareas de Google, en una rama que permite guardar una tarea sin descripción. Recortado.
+
+> **Veredicto:** pasa
+>
+> **Qué toca el cambio**
+>
+> | Cambio | Flujo |
+> |---|---|
+> | Crear con título y descripción vacía | Q1 |
+> | Quitar la descripción al editar, conservando ID y estado | Q2 |
+> | Mantener la validación del título al crear y editar | Q3, Q4 |
+> | Mantener el guardado con ambos campos | Q2, Q4 |
+>
+> **Flujos**
+>
+> | Flujo | Con el cambio | En `main` |
+> |---|---|---|
+> | Q1 | pasa | comportamiento anterior confirmado |
+> | Q2 | pasa | comportamiento anterior confirmado |
+> | Q3 | pasa | no ejecutado |
+> | Q4 | pasa | no ejecutado |
+> | F1–F3 | fuera del nivel rápido | |
+>
+> Emulador restaurado y verificado.
+
 ## Actualizar
 
 Claude Code deja la actualización automática desactivada en los marketplaces de terceros. Actívala en `/plugin` para el marketplace `xurxodev`, o actualiza a mano y abre una sesión nueva:

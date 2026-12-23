@@ -55,6 +55,33 @@ Open a new session in your app's repository and run the skill you installed:
 
 It proposes a design and waits for your approval before writing anything. The result is a new skill for your app. Run it whenever you want to check a change (a pull request, a refactor or a dependency upgrade): `/smoke-test-<app>` in Claude Code, `$smoke-test-<app>` in Codex.
 
+## Example report
+
+From a real run on [`android/architecture-samples`](https://github.com/android/architecture-samples), Google's to-do app, on a branch that lets you save a task without a description. Trimmed, and translated from Spanish.
+
+> **Verdict:** pass
+>
+> **What the change touches**
+>
+> | Change | Flow |
+> |---|---|
+> | Create a task with a title and an empty description | Q1 |
+> | Remove the description when editing, keeping ID and state | Q2 |
+> | Keep the title validation when creating and editing | Q3, Q4 |
+> | Keep saving with both fields | Q2, Q4 |
+>
+> **Flows**
+>
+> | Flow | With the change | On `main` |
+> |---|---|---|
+> | Q1 | pass | previous behaviour confirmed |
+> | Q2 | pass | previous behaviour confirmed |
+> | Q3 | pass | not run |
+> | Q4 | pass | not run |
+> | F1–F3 | not in the quick tier | |
+>
+> Emulator restored and verified.
+
 ## Updating
 
 Claude Code leaves auto-update off for third-party marketplaces. Turn it on in `/plugin` for the `xurxodev` marketplace, or update by hand and start a new session:
