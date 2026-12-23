@@ -70,7 +70,10 @@ On every run, before driving the app:
 3. for a behaviour with no flow, check it once if that stays within the agreed
    environment and data; if not, report it as not covered.
 
-The report carries this map. Don't write it into the skill.
+Before driving the app, write the map to a file: a row per changed behaviour, with the
+flow that proves it, or why none does. Pass it to the runner, which copies it into
+`report.md` and stops before driving the app when the file is missing. Don't write the map
+into the skill.
 
 ## Pieces
 
