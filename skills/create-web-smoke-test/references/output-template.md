@@ -71,9 +71,10 @@ On every run, before driving the app:
    environment and data; if not, report it as not covered.
 
 Before driving the app, write the map to a file: a row per changed behaviour, with the
-flow that proves it, or why none does. Pass it to the runner, which copies it into
-`report.md` and stops before driving the app when the file is missing. Don't write the map
-into the skill.
+flow that proves it, or why none does. The runner takes this file as a required argument
+and copies it into `report.md`. It never writes the map itself and holds none for any
+particular change. Without the argument it stops before driving the app. Don't write the
+map into the skill.
 
 ## Pieces
 
