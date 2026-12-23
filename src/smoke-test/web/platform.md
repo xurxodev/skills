@@ -25,6 +25,8 @@ The produced `SKILL.md` runs in any agent: it names no tool or call syntax that 
 
 If the user watches the browser MCP, the script must drive the MCP's own page. A script that opens its own browser or context runs unseen and leaves the tab the user is looking at on `about:blank`. If the script has to use its own browser, say so in the design: the user won't see the run.
 
+Before the run in a fresh context, close your own browser (`browser_close`). Two sessions on the same project can share one browser profile, and the second one finds it locked.
+
 ## Phase 0 and preflight, web specifics
 
 - **Which backend you are really hitting.** A committed `.env.local` may point at a shared server. Exported variables usually override it, but confirm the proxy target in the dev server's output before trusting any result.
