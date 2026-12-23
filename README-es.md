@@ -22,7 +22,14 @@ Las dos son meta-skills. No prueban tu aplicación: construyen la skill que la p
 
 Lo que te llevas es un comando, por ejemplo `/smoke-test-<app>`, que puedes ejecutar cuando quieras comprobar un cambio.
 
-Instala la de tu plataforma. En Claude Code el plugin no se actualiza solo por defecto (mira [Actualizar](#actualizar)). Con [skills.sh](https://skills.sh), para otros agentes, obtienes una copia editable que actualizas a mano y necesitas Node 22.20 o superior.
+Hay un plugin por plataforma. Instala el que necesites; las próximas skills de esa plataforma llegarán en el mismo plugin.
+
+| Plugin | Skills actuales |
+|---|---|
+| `web-skills` | `create-web-smoke-test` |
+| `android-skills` | `create-android-smoke-test` |
+
+En Claude Code el plugin no se actualiza solo por defecto (mira [Actualizar](#actualizar)). Con [skills.sh](https://skills.sh), para otros agentes, obtienes una copia editable que actualizas a mano y necesitas Node 22.20 o superior.
 
 ```bash
 claude plugin marketplace add xurxodev/skills
