@@ -16,6 +16,12 @@ If you want to hear about new skills and how I use them on client projects, join
 
 **[Join the newsletter](https://xurxodev.com/?ref=github-skills)**
 
+## Demo
+
+A price above the limit gets saved. The web smoke test finds it.
+
+https://github.com/user-attachments/assets/1dac0eba-187b-4bb7-824d-d86625df5590
+
 ## Skills
 
 Both are meta-skills. They don't test your app: they build the skill that does. Each one reads the change and the app, proposes which flows matter most, and agrees the design with you. Then it writes the skill and runs it against your real environment. When something fails, it checks whether the failure also happens without your change. It's done when the skill passes twice in a row in a session that didn't write it.
@@ -48,6 +54,10 @@ npx skills@latest add xurxodev/skills --skill create-web-smoke-test
 Needs the `gh` CLI and a browser MCP (Playwright MCP or Chrome DevTools MCP).
 
 ### Android apps: `create-android-smoke-test`
+
+https://github.com/user-attachments/assets/92652137-129c-4344-bef5-d8ff5d8f332d
+
+
 
 ```bash
 claude plugin install android-skills@xurxodev
