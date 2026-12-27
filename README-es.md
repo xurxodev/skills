@@ -16,6 +16,12 @@ Si quieres enterarte de las skills nuevas y de cómo las uso en proyectos de cli
 
 **[Suscríbete a la newsletter](https://xurxodev.com/?ref=github-skills)**
 
+## Demo
+
+Un precio por encima del límite se guarda. La smoke test web lo encuentra.
+
+https://github.com/user-attachments/assets/571d5505-a242-4254-859d-fa8c5952c8ae
+
 ## Skills
 
 Las dos son meta-skills. No prueban tu aplicación: construyen la skill que la prueba. Cada una lee el cambio y la aplicación, te propone qué flujos importan más y acuerda el diseño contigo. Después escribe la skill y la ejecuta contra tu entorno real. Cuando algo falla, comprueba si también falla sin tu cambio. Termina cuando la skill pasa dos veces seguidas en una sesión que no la escribió.
@@ -48,6 +54,8 @@ npx skills@latest add xurxodev/skills --skill create-web-smoke-test
 Necesita el CLI `gh` y un MCP de navegador (Playwright MCP o Chrome DevTools MCP).
 
 ### Aplicaciones Android: `create-android-smoke-test`
+
+https://github.com/user-attachments/assets/d46bcacb-a377-4876-bf6e-ec87597d79cf
 
 ```bash
 claude plugin install android-skills@xurxodev
