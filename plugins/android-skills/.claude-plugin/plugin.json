@@ -1,0 +1,21 @@
+{
+  "name": "android-skills",
+  "displayName": "XurxoDev Android Skills",
+  "version": "1.0.0",
+  "description": "Skills for Android apps: create a smoke test tailored to yours and check your changes.",
+  "author": {
+    "name": "XurxoDev",
+    "url": "https://xurxodev.com"
+  },
+  "homepage": "https://xurxodev.com/?ref=github-skills",
+  "repository": "https://github.com/xurxodev/skills",
+  "license": "MIT",
+  "keywords": [
+    "smoke-test",
+    "e2e",
+    "verify",
+    "pull-request",
+    "android",
+    "emulator"
+  ]
+}

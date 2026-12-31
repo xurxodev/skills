@@ -116,7 +116,7 @@ claude plugin update web-skills@xurxodev      # or android-skills@xurxodev
 
 ## Repository layout
 
-Each folder in `skills/` is one skill, written by hand unless it is generated.
+Each plugin lives in `plugins/<plugin>/`, with its own `plugin.json` and a `skills/` folder where each subfolder is one skill.
 
 The two smoke-test skills are generated from `src/smoke-test/`, which holds the shared text and one folder per platform. Edit the source, never the generated files: run `yarn build` after a change, and `yarn build:check` to confirm they match.
 

@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "web-skills",
-      "source": "./",
+      "source": "./plugins/web-skills",
       "description": "Skills for web apps: create a smoke test tailored to yours and check your changes.",
       "category": "engineering",
       "keywords": [
@@ -18,16 +18,11 @@
         "pull-request",
         "playwright",
         "web"
-      ],
-      "strict": false,
-      "version": "1.0.0",
-      "skills": [
-        "./skills/create-web-smoke-test"
       ]
     },
     {
       "name": "android-skills",
-      "source": "./",
+      "source": "./plugins/android-skills",
       "description": "Skills for Android apps: create a smoke test tailored to yours and check your changes.",
       "category": "engineering",
       "keywords": [
@@ -37,11 +32,6 @@
         "pull-request",
         "android",
         "emulator"
-      ],
-      "strict": false,
-      "version": "1.0.0",
-      "skills": [
-        "./skills/create-android-smoke-test"
       ]
     }
   ]

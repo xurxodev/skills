@@ -6,7 +6,7 @@
 // `claude plugin validate . --strict` checks the manifest too, but it needs the Claude CLI,
 // so it is run by hand (see AGENTS.md). This script needs nothing but Node.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 
@@ -14,7 +14,8 @@ import { parseDocument } from "yaml";
 // Rules
 // ---------------------------------------------------------------------------
 
-const skillsFolder = "skills";
+const pluginsFolder = "plugins";
+const semver = /^\d+\.\d+\.\d+$/;
 const manifestPath = ".claude-plugin/marketplace.json";
 const evalsFolder = "evals";
 
@@ -32,10 +33,12 @@ const maxDescriptionLength = 1024;
 export function main(): void {
     process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
 
-    const skills = subfolders(skillsFolder);
+    const plugins = subfolders(pluginsFolder);
+    const skillFolders = plugins.flatMap(skillFoldersOf);
     const problems = [
-        ...skills.flatMap(checkSkillFolder),
-        ...checkManifest(skills),
+        ...skillFolders.flatMap(checkSkillFolder),
+        ...plugins.flatMap(checkPlugin),
+        ...checkManifest(plugins),
         ...subfolders(evalsFolder).flatMap(checkEvalFolder),
     ];
 
@@ -44,15 +47,20 @@ export function main(): void {
         process.exitCode = 1;
         return;
     }
-    console.log(`Validated ${skills.length} skills.`);
+    console.log(`Validated ${plugins.length} plugins and ${skillFolders.length} skills.`);
+}
+
+function skillFoldersOf(plugin: string): string[] {
+    const folder = join(pluginsFolder, plugin, "skills");
+    return subfolders(folder).map(skill => join(folder, skill));
 }
 
 // ---------------------------------------------------------------------------
 // A skill
 // ---------------------------------------------------------------------------
 
-function checkSkillFolder(name: string): string[] {
-    const folder = join(skillsFolder, name);
+function checkSkillFolder(folder: string): string[] {
+    const name = basename(folder);
     const skillFile = join(folder, "SKILL.md");
     if (!existsSync(skillFile)) return [`${folder}: no SKILL.md`];
 
@@ -116,22 +124,44 @@ function missingLinks(file: string, markdown: string): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// The plugin manifest
+// A plugin and the marketplace
 // ---------------------------------------------------------------------------
 
-function checkManifest(skills: string[]): string[] {
+/** Each plugin folder carries its own manifest, README and a copy of the license. */
+function checkPlugin(name: string): string[] {
+    const folder = join(pluginsFolder, name);
+    const manifestFile = join(folder, ".claude-plugin/plugin.json");
+    if (!existsSync(manifestFile)) return [`${folder}: no .claude-plugin/plugin.json`];
+
+    const manifest: { name?: string; version?: string; license?: string } = JSON.parse(readFileSync(manifestFile, "utf8"));
+    return [
+        ...(manifest.name !== name ? [`${manifestFile}: name '${manifest.name}' does not match the folder '${name}'`] : []),
+        ...(!semver.test(manifest.version ?? "") ? [`${manifestFile}: version must look like 1.2.3`] : []),
+        ...(!manifest.license ? [`${manifestFile}: missing license`] : []),
+        ...(!existsSync(join(folder, "README.md")) ? [`${folder}: no README.md`] : []),
+        ...(!existsSync(join(folder, "LICENSE")) || readFileSync(join(folder, "LICENSE"), "utf8") !== readFileSync("LICENSE", "utf8")
+            ? [`${folder}: LICENSE is missing or differs from the root one`]
+            : []),
+    ];
+}
+
+/** Each plugin folder is listed in the marketplace, and each entry points to one. The version lives only in plugin.json. */
+function checkManifest(plugins: string[]): string[] {
     if (!existsSync(manifestPath)) return [`${manifestPath}: missing`];
 
-    const manifest: { plugins?: { name: string; skills?: string[] }[] } = JSON.parse(readFileSync(manifestPath, "utf8"));
-    const listed = (manifest.plugins ?? []).flatMap(plugin => (plugin.skills ?? []).map(path => ({ plugin: plugin.name, path })));
+    const manifest: { plugins?: { name: string; source: string; version?: string }[] } = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const listed = manifest.plugins ?? [];
 
-    const missing = listed
-        .filter(({ path }) => !existsSync(path))
-        .map(({ plugin, path }) => `${manifestPath}: plugin '${plugin}' lists ${path}, which does not exist`);
-    const unlisted = skills
-        .filter(name => !listed.some(({ path }) => path.replace(/^\.\//, "") === join(skillsFolder, name)))
-        .map(name => `${manifestPath}: the skill '${name}' is in no plugin`);
-    return [...missing, ...unlisted];
+    const wrongSource = listed
+        .filter(({ name, source }) => source !== `./${pluginsFolder}/${name}` || !existsSync(join(source, ".claude-plugin/plugin.json")))
+        .map(({ name, source }) => `${manifestPath}: plugin '${name}' has source ${source}, which is not its folder in ${pluginsFolder}/`);
+    const withVersion = listed
+        .filter(({ version }) => version !== undefined)
+        .map(({ name }) => `${manifestPath}: plugin '${name}' has a version here; it belongs only in its plugin.json`);
+    const unlisted = plugins
+        .filter(name => !listed.some(entry => entry.name === name))
+        .map(name => `${manifestPath}: the plugin '${name}' is not listed`);
+    return [...wrongSource, ...withVersion, ...unlisted];
 }
 
 // ---------------------------------------------------------------------------

@@ -114,7 +114,7 @@ claude plugin update web-skills@xurxodev      # o android-skills@xurxodev
 
 ## Estructura del repositorio
 
-Cada carpeta de `skills/` es una skill, escrita a mano salvo que sea generada.
+Cada plugin vive en `plugins/<plugin>/`, con su propio `plugin.json` y una carpeta `skills/` donde cada subcarpeta es una skill.
 
 Las dos skills de smoke test se generan desde `src/smoke-test/`, que contiene el texto común y una carpeta por plataforma. Edita la fuente, nunca los ficheros generados: ejecuta `yarn build` después de un cambio y `yarn build:check` para confirmar que coinciden.
 

@@ -1,8 +1,8 @@
-// Generates the smoke-test skills from src/smoke-test. Other folders in skills/ are
-// written by hand and this script never touches them.
+// Generates the smoke-test skills from src/smoke-test, inside their plugin folders in
+// plugins/. Everything else in a plugin is written by hand and this script never touches it.
 //
 //   yarn build          write the skills
-//   yarn build:check    fail if the skills in skills/ differ from the source
+//   yarn build:check    fail if the generated skills differ from the source
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const notice = "<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change th
 /** The recipe of one skill: each file it contains and what it is made of. */
 function recipe({ name, scripts }: Platform): Skill {
     return {
-        folder: `skills/create-${name}-smoke-test`,
+        folder: `plugins/${name}-skills/skills/create-${name}-smoke-test`,
         files: {
             "SKILL.md": source(`${name}/frontmatter.md`) + notice + source("core/body.md"),
             "references/output-template.md": notice + source("core/output-template.md"),
