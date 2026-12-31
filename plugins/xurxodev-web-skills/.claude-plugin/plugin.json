@@ -1,7 +1,7 @@
 {
-  "name": "web-skills",
+  "name": "xurxodev-web-skills",
   "displayName": "XurxoDev Web Skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Skills for web apps: create a smoke test tailored to yours and check your changes.",
   "author": {
     "name": "XurxoDev",

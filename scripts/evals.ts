@@ -17,8 +17,8 @@ import { fileURLToPath } from "node:url";
 
 /** What the temporary plugin is made of. */
 const pluginContents = [
-    { from: "plugins/web-skills/skills", to: "skills" }, // what is being tested, both skills together
-    { from: "plugins/android-skills/skills", to: "skills" },
+    { from: "plugins/xurxodev-web-skills/skills", to: "skills" }, // what is being tested, both skills together
+    { from: "plugins/xurxodev-android-skills/skills", to: "skills" },
     { from: "evals/smoke-test", to: "evals" }, // the cases
 ];
 

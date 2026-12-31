@@ -5,10 +5,14 @@
     "url": "https://xurxodev.com"
   },
   "description": "XurxoDev's agent skills for developing with AI without losing control.",
+  "renames": {
+    "web-skills": "xurxodev-web-skills",
+    "android-skills": "xurxodev-android-skills"
+  },
   "plugins": [
     {
-      "name": "web-skills",
-      "source": "./plugins/web-skills",
+      "name": "xurxodev-web-skills",
+      "source": "./plugins/xurxodev-web-skills",
       "description": "Skills for web apps: create a smoke test tailored to yours and check your changes.",
       "category": "engineering",
       "keywords": [
@@ -21,8 +25,8 @@
       ]
     },
     {
-      "name": "android-skills",
-      "source": "./plugins/android-skills",
+      "name": "xurxodev-android-skills",
+      "source": "./plugins/xurxodev-android-skills",
       "description": "Skills for Android apps: create a smoke test tailored to yours and check your changes.",
       "category": "engineering",
       "keywords": [

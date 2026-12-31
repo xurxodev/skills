@@ -1,7 +1,7 @@
 {
-  "name": "android-skills",
+  "name": "xurxodev-android-skills",
   "displayName": "XurxoDev Android Skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Skills for Android apps: create a smoke test tailored to yours and check your changes.",
   "author": {
     "name": "XurxoDev",

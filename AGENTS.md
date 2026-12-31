@@ -13,7 +13,7 @@ After changing what a skill does or when it triggers, run `yarn evals`
 
 A real failure of a skill becomes an eval case.
 
-There is one plugin per platform, `web-skills` and `android-skills`, each in its own folder
+There is one plugin per platform, `xurxodev-web-skills` and `xurxodev-android-skills`, each in its own folder
 `plugins/<plugin>/` with `.claude-plugin/plugin.json`, a README, a copy of `LICENSE` and its `skills/`.
 A new skill goes into the plugin of its platform. The marketplace lists each plugin by its folder.
 

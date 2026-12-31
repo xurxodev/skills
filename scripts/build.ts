@@ -21,7 +21,7 @@ const notice = "<!-- AUTO-GENERATED from src/smoke-test/. Do not edit: change th
 /** The recipe of one skill: each file it contains and what it is made of. */
 function recipe({ name, scripts }: Platform): Skill {
     return {
-        folder: `plugins/${name}-skills/skills/create-${name}-smoke-test`,
+        folder: `plugins/xurxodev-${name}-skills/skills/create-${name}-smoke-test`,
         files: {
             "SKILL.md": source(`${name}/frontmatter.md`) + notice + source("core/body.md"),
             "references/output-template.md": notice + source("core/output-template.md"),

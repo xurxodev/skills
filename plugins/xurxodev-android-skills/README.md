@@ -1,4 +1,4 @@
-# android-skills
+# xurxodev-android-skills
 
 Skills for Android apps, by [XurxoDev](https://xurxodev.com).
 
@@ -8,5 +8,5 @@ Skills for Android apps, by [XurxoDev](https://xurxodev.com).
 
 It needs the `gh` CLI and the android CLI, adb, python3 and an emulator.
 
-Install it with `claude plugin marketplace add xurxodev/skills` and then `claude plugin install android-skills@xurxodev`.
+Install it with `claude plugin marketplace add xurxodev/skills` and then `claude plugin install xurxodev-android-skills@xurxodev`.
 The full documentation, an example report and the issue tracker are in the [main repository](https://github.com/xurxodev/skills).

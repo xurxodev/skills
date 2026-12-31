@@ -32,8 +32,8 @@ There is one plugin per platform. Install the one you need; new skills for that 
 
 | Plugin | Skills today |
 |---|---|
-| `web-skills` | `create-web-smoke-test` |
-| `android-skills` | `create-android-smoke-test` |
+| `xurxodev-web-skills` | `create-web-smoke-test` |
+| `xurxodev-android-skills` | `create-android-smoke-test` |
 
 In Claude Code the plugin doesn't update itself by default (see [Updating](#updating)). With [skills.sh](https://skills.sh), for other agents, you get an editable copy that you update by hand and need Node 22.20 or later.
 
@@ -46,7 +46,7 @@ The only official source of these skills is [`xurxodev/skills`](https://github.c
 ### Web apps: `create-web-smoke-test`
 
 ```bash
-claude plugin install web-skills@xurxodev
+claude plugin install xurxodev-web-skills@xurxodev
 # other agents
 npx skills@latest add xurxodev/skills --skill create-web-smoke-test
 ```
@@ -60,7 +60,7 @@ https://github.com/user-attachments/assets/92652137-129c-4344-bef5-d8ff5d8f332d
 
 
 ```bash
-claude plugin install android-skills@xurxodev
+claude plugin install xurxodev-android-skills@xurxodev
 # other agents
 npx skills@latest add xurxodev/skills --skill create-android-smoke-test
 ```
@@ -111,7 +111,7 @@ Claude Code leaves auto-update off for third-party marketplaces. Turn it on in `
 
 ```bash
 claude plugin marketplace update xurxodev
-claude plugin update web-skills@xurxodev      # or android-skills@xurxodev
+claude plugin update xurxodev-web-skills@xurxodev      # or xurxodev-android-skills@xurxodev
 ```
 
 ## Repository layout

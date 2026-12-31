@@ -1,4 +1,4 @@
-# web-skills
+# xurxodev-web-skills
 
 Skills for web apps, by [XurxoDev](https://xurxodev.com).
 
@@ -8,5 +8,5 @@ Skills for web apps, by [XurxoDev](https://xurxodev.com).
 
 It needs the `gh` CLI and Playwright MCP or Chrome DevTools MCP.
 
-Install it with `claude plugin marketplace add xurxodev/skills` and then `claude plugin install web-skills@xurxodev`.
+Install it with `claude plugin marketplace add xurxodev/skills` and then `claude plugin install xurxodev-web-skills@xurxodev`.
 The full documentation, an example report and the issue tracker are in the [main repository](https://github.com/xurxodev/skills).
